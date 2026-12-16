@@ -94,7 +94,11 @@ export function SourceDrawer({ slide, open, onClose }: SourceDrawerProps) {
             <div style={{ fontSize: '15px', color: 'var(--ink-2)', lineHeight: 1.7 }}>
               <Bdi>Beam / E, D → N₀ → N(t) → B(t) → S(t)</Bdi>
               <br />
-              خروجی‌های فرعی بدون اثر بر <Bdi>S</Bdi>: <Bdi>C_z</Bdi> (خوشه‌ای) و <Bdi>M = mQ</Bdi> (<Bdi>m</Bdi> مجهول).
+              خروجی‌های فرعی بدون اثر بر <Bdi>S</Bdi>:{' '}
+              <Bdi>
+                C<sub>z</sub>
+              </Bdi>{' '}
+              (خوشه‌ای) و <Bdi>M = mQ</Bdi> (<Bdi>m</Bdi> مجهول).
             </div>
           </section>
         ) : null}

@@ -48,12 +48,41 @@ a {
   color: inherit;
 }
 
+.katex .mtext,
+.katex .text {
+  font-family: var(--font-sans) !important;
+}
+
 .num-tabular {
   font-variant-numeric: tabular-nums;
 }
 
-svg {
-  direction: ltr;
+/* Custom sleek scrollbars for drawers and modals */
+.drawer-panel,
+.overview-panel,
+.lightbox-body {
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule-strong) transparent;
+}
+
+.drawer-panel::-webkit-scrollbar,
+.overview-panel::-webkit-scrollbar,
+.lightbox-body::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.drawer-panel::-webkit-scrollbar-track,
+.overview-panel::-webkit-scrollbar-track,
+.lightbox-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.drawer-panel::-webkit-scrollbar-thumb,
+.overview-panel::-webkit-scrollbar-thumb,
+.lightbox-body::-webkit-scrollbar-thumb {
+  background: var(--rule-strong);
+  border-radius: 4px;
 }
 
 /* Viewport & 16:9 Stage Scaling */
@@ -318,7 +347,7 @@ svg {
 .evidence-roi-box {
   position: absolute;
   border: 2.5px solid var(--sand);
-  box-shadow: 0 0 0 9999px rgba(25, 27, 26, 0.36);
+  box-shadow: 0 0 0 9999px rgba(25, 27, 26, 0.24);
   pointer-events: none;
   transition: all 360ms var(--ease-calm);
 }

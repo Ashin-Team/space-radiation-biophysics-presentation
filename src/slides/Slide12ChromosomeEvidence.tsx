@@ -1,24 +1,42 @@
+import { useEffect, useState } from 'react';
 import { Bdi } from '../components/Bdi';
 import { EvidencePlate, type RoiBox } from '../components/EvidencePlate';
+import { SvgTextFa } from '../components/SvgText';
 import type { SlideProps } from './types';
 
-export function Slide12ChromosomeEvidence({ cue }: SlideProps) {
-  const roi: RoiBox | null =
-    cue === 1
-      ? {
-          leftPct: 24,
-          topPct: 68,
-          widthPct: 11,
-          heightPct: 24,
-          labelFa: 'ستون صفر ناهنجاری آهن (~۲۲٪)',
-          zoomScale: 1.75,
-        }
-      : null;
+export function Slide12ChromosomeEvidence({ resetToken }: SlideProps) {
+  const [highlightZero, setHighlightZero] = useState(false);
+
+  useEffect(() => {
+    setHighlightZero(false);
+  }, [resetToken]);
+
+  const roi: RoiBox | null = highlightZero
+    ? {
+        leftPct: 24,
+        topPct: 68,
+        widthPct: 11,
+        heightPct: 24,
+        labelFa: 'ستون صفر ناهنجاری آهن (~۲۲٪)',
+        zoomScale: 1.75,
+      }
+    : null;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', justifyContent: 'space-between', gap: '12px' }}>
-      <div className="slide-header" style={{ marginBottom: '6px' }}>
-        <h1 className="slide-title">ورود به تقسیم با آسیب باقی‌مانده</h1>
+      <div className="slide-header anim-enter" style={{ marginBottom: '4px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
+          <h1 className="slide-title">ورود به تقسیم با آسیب باقی‌مانده</h1>
+          <button
+            type="button"
+            className="stage-action-btn"
+            aria-pressed={highlightZero}
+            onClick={() => setHighlightZero((v) => !v)}
+            style={{ fontSize: '17px', padding: '6px 14px' }}
+          >
+            {highlightZero ? 'نمای کامل هیستوگرام' : 'برجسته‌سازی ستون صفر آهن (~۲۲٪)'}
+          </button>
+        </div>
       </div>
 
       <div
@@ -36,30 +54,29 @@ export function Slide12ChromosomeEvidence({ cue }: SlideProps) {
           assetPath="assets/papers/fig03_asaithamby_2011_s3c_aberrations.png"
           altFa="هیستوگرام درصد سلول‌های میتوزی بر حسب تعداد ناهنجاری کروموزومی در Asaithamby شکل S3C"
           epistemicKind="empirical"
-          sourceLabelFa="شکل ۳ گزارش (صفحه ۵) — Asaithamby 2011 شکل S3C (فقط سلول‌های میتوزی)"
+          sourceLabelFa="Asaithamby et al., 2011 شکل S3C — فقط سلول‌های میتوزی"
           roi={roi}
-          captionFa="مخرج کسر: سلول‌های متافازیِ واردشده به میتوز پس از ۱ Gy (نه کل جمعیت سلول‌های پرتودیده)."
+          captionFa="مخرج کسر: سلول‌های متافازی واردشده به میتوز پس از ۱ Gy (نه کل جمعیت سلول‌های پرتودیده)."
+          className="anim-stagger-1"
         />
 
-        <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '14px' }}>
+        <div className="anim-stagger-2" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '14px' }}>
           <div style={{ borderInlineStart: '3px solid var(--sage)', paddingInlineStart: '16px', fontSize: '21px', lineHeight: 1.55 }}>
             در آهن (<Bdi>1 Gy</Bdi>) به طور متوسط حدود <Bdi>۲</Bdi> ناهنجاری در هر سلول میتوزی مشاهده شد، در حالی که برای گاما، اکسیژن و سیلیکون حدود <Bdi>۰٫۵</Bdi> بود.
           </div>
 
-          {/* Cue 1 & 2: Zero-bin complement argument */}
+          {/* Zero-bin complement argument */}
           <div
             style={{
-              border: `1px solid ${cue >= 1 ? 'var(--sand)' : 'var(--rule-quiet)'}`,
+              border: '1px solid var(--sand)',
               background: 'var(--surface)',
               padding: '16px 18px',
-              opacity: cue >= 1 ? 1 : 0.45,
             }}
           >
             <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--sand)', marginBottom: '10px' }}>
               خوانش متمم از میله صفر ناهنجاری در نمونه میتوزی آهن
             </div>
-            {/* 100% complement bar */}
-            <div style={{ display: 'flex', height: '34px', border: '1px solid var(--rule-strong)', overflow: 'hidden' }}>
+            <div style={{ display: 'flex', height: '36px', border: '1px solid var(--rule-strong)', overflow: 'hidden' }}>
               <div
                 style={{
                   width: '22%',
@@ -77,54 +94,49 @@ export function Slide12ChromosomeEvidence({ cue }: SlideProps) {
               <div
                 style={{
                   width: '78%',
-                  background: cue >= 2 ? 'var(--error-soft)' : 'transparent',
+                  background: 'var(--error-soft)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   fontSize: '17px',
                   fontWeight: 700,
-                  color: cue >= 2 ? 'var(--error)' : 'var(--ink-2)',
+                  color: 'var(--error)',
                 }}
               >
-                {cue >= 2 ? 'حدود ۷۸٪ دارای دست‌کم یک ناهنجاری' : 'متمم (≥ ۱ ناهنجاری)'}
+                حدود ۷۸٪ دارای دست‌کم یک ناهنجاری
               </div>
             </div>
             <div style={{ fontSize: '16px', color: 'var(--ink-2)', marginTop: '8px' }}>
-              مخرج مشترک هر دو بخش: نمونه میتوزی بررسی‌شده (نزدیک به ۸۰٪ در متن گزارش).
+              مخرج مشترک هر دو بخش: نمونه میتوزی بررسی‌شده (نزدیک به ۸۰٪ در داده‌های مقاله).
             </div>
           </div>
 
-          {/* Cue 3: Minimal structural chromosome aberration schematic */}
+          {/* Structural chromosome aberration schematic */}
           <div
             style={{
               border: '1px solid var(--rule-quiet)',
               background: 'var(--bg)',
               padding: '14px 16px',
-              opacity: cue >= 3 ? 1 : 0.25,
             }}
           >
-            <svg viewBox="0 0 540 86" width="100%" height="78" role="img" aria-label="شماتیک شکست، کروموزوم دی‌سنتریک و حلقوی">
-              {/* Normal X */}
+            <svg viewBox="0 0 540 88" width="100%" height="80" role="img" aria-label="شماتیک شکست، کروموزوم دی‌سنتریک و حلقوی">
               <line x1="40" y1="14" x2="72" y2="54" stroke="var(--ink-2)" strokeWidth="4" />
               <line x1="72" y1="14" x2="40" y2="54" stroke="var(--ink-2)" strokeWidth="4" />
-              <text x="56" y="76" fill="var(--ink-2)" fontSize="16" textAnchor="middle">طبیعی</text>
+              <SvgTextFa x="56" y="78" fill="var(--ink-2)" fontSize="16" textAnchor="middle">طبیعی</SvgTextFa>
 
-              {/* Break */}
               <line x1="160" y1="14" x2="192" y2="54" stroke="var(--sand)" strokeWidth="4" />
               <line x1="192" y1="14" x2="177" y2="33" stroke="var(--sand)" strokeWidth="4" />
               <line x1="169" y1="43" x2="160" y2="54" stroke="var(--error)" strokeWidth="4" />
-              <text x="176" y="76" fill="var(--sand)" fontSize="16" textAnchor="middle">شکست</text>
+              <SvgTextFa x="176" y="78" fill="var(--sand)" fontSize="16" textAnchor="middle">شکست</SvgTextFa>
 
-              {/* Dicentric */}
               <line x1="290" y1="28" x2="365" y2="28" stroke="var(--error)" strokeWidth="4.5" />
               <circle cx="308" cy="28" r="5" fill="var(--ink)" />
               <circle cx="347" cy="28" r="5" fill="var(--ink)" />
-              <text x="328" y="76" fill="var(--error)" fontSize="16" textAnchor="middle">دی‌سنتریک</text>
+              <SvgTextFa x="328" y="78" fill="var(--error)" fontSize="16" textAnchor="middle">دی‌سنتریک</SvgTextFa>
 
-              {/* Ring */}
               <circle cx="468" cy="32" r="18" fill="none" stroke="var(--error)" strokeWidth="4" />
               <circle cx="450" cy="32" r="4" fill="var(--ink)" />
-              <text x="468" y="76" fill="var(--error)" fontSize="16" textAnchor="middle">حلقوی</text>
+              <SvgTextFa x="468" y="78" fill="var(--error)" fontSize="16" textAnchor="middle">حلقوی</SvgTextFa>
             </svg>
           </div>
 

@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react';
 import { Bdi } from '../components/Bdi';
 import { EpistemicTag } from '../components/EpistemicTag';
 import { MathBlock } from '../components/MathBlock';
+import { SvgLtr, SvgTextFa, SvgTextLtr } from '../components/SvgText';
 import { RESEARCH_DATA } from '../data/generated/researchData';
 import { getTimeCourse } from '../data/researchSelectors';
 import type { SlideProps } from './types';
 
-export function Slide25IntegralTheater({ cue, resetToken }: SlideProps) {
+export function Slide25IntegralTheater({ resetToken }: SlideProps) {
   const allRows = getTimeCourse('IMR-90', 'Fe');
   const [windowMode, setWindowMode] = useState<'48h' | '336h'>('48h');
   const [rowIdx, setRowIdx] = useState<number>(() => {
@@ -15,17 +16,10 @@ export function Slide25IntegralTheater({ cue, resetToken }: SlideProps) {
   });
 
   useEffect(() => {
-    if (cue === 0) {
-      setWindowMode('48h');
-      setRowIdx(allRows.findIndex((r) => r.time_h === 12));
-    } else if (cue === 1) {
-      setWindowMode('48h');
-      setRowIdx(allRows.findIndex((r) => r.time_h === 12));
-    } else if (cue >= 2) {
-      setWindowMode('336h');
-      setRowIdx(allRows.length - 1);
-    }
-  }, [cue, resetToken, allRows.length]);
+    setWindowMode('48h');
+    const idx12 = allRows.findIndex((r) => r.time_h === 12);
+    setRowIdx(idx12 >= 0 ? idx12 : 0);
+  }, [resetToken, allRows]);
 
   const activeRow = allRows[rowIdx] ?? allRows[0];
   const maxTime = windowMode === '48h' ? 48 : 336;
@@ -41,7 +35,7 @@ export function Slide25IntegralTheater({ cue, resetToken }: SlideProps) {
   const clampedTime = Math.min(activeRow.time_h, maxTime);
   const shadedRows = visibleRows.filter((r) => r.time_h <= clampedTime);
   const areaPath =
-    shadedRows.length > 0 && cue >= 1
+    shadedRows.length > 0
       ? `${shadedRows.map((r, i) => `${i === 0 ? 'M' : 'L'} ${mapX(r.time_h).toFixed(1)} ${mapY(r.n_remaining_dsb_per_cell).toFixed(1)}`).join(' ')} L ${mapX(shadedRows[shadedRows.length - 1].time_h).toFixed(1)} 275 L ${mapX(0).toFixed(1)} 275 Z`
       : '';
 
@@ -51,16 +45,16 @@ export function Slide25IntegralTheater({ cue, resetToken }: SlideProps) {
     const idx = allRows.findIndex((r) => r.time_h === targetT);
     if (idx >= 0) {
       setRowIdx(idx);
-      if (targetT > 48) setWindowMode('336h');
+      setWindowMode(targetT > 48 ? '336h' : '48h');
     }
   };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', justifyContent: 'space-between', gap: '10px' }}>
-      <div className="slide-header" style={{ marginBottom: '2px' }}>
+      <div className="slide-header anim-enter" style={{ marginBottom: '2px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
-          <EpistemicTag kind="model-prediction" detail="بخش ۳.۴ و رابطه F06 — انتگرال زمانی از داده‌های ثبت‌شده E03 (Fe 1 Gy)" />
-          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+          <EpistemicTag kind="model-prediction" detail="انتگرال زمانی بار آسیب (Fe 1 Gy، رده IMR-90)" />
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
             <button type="button" className="chrome-btn" aria-pressed={windowMode === '48h'} onClick={() => setWindowMode('48h')}>
               پنجره جزئیات <Bdi>0–48 h</Bdi>
             </button>
@@ -89,7 +83,18 @@ export function Slide25IntegralTheater({ cue, resetToken }: SlideProps) {
         className="slide-grid-2col"
       >
         {/* Main Integral Plot from CSV rows */}
-        <div style={{ border: '1px solid var(--rule-strong)', background: 'var(--bg)', padding: '18px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '12px' }}>
+        <div
+          className="anim-stagger-1"
+          style={{
+            border: '1px solid var(--rule-strong)',
+            background: 'var(--bg)',
+            padding: '18px',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            gap: '12px',
+          }}
+        >
           <svg viewBox="0 0 880 325" width="100%" style={{ flex: 1, minHeight: 0 }} role="img" aria-label="منحنی N(t) و سطح زیر منحنی B(t) تا زمان انتخاب‌شده">
             <line x1="85" y1="275" x2="845" y2="275" stroke="var(--rule-strong)" strokeWidth="1.5" />
             <line x1="85" y1="35" x2="85" y2="275" stroke="var(--rule-strong)" strokeWidth="1.5" />
@@ -97,47 +102,41 @@ export function Slide25IntegralTheater({ cue, resetToken }: SlideProps) {
             {[0, 25, 50, 75, 100].map((v) => (
               <g key={v}>
                 <line x1="79" y1={mapY(v)} x2="845" y2={mapY(v)} stroke="var(--chart-grid)" />
-                <text x="72" y={mapY(v) + 5} fill="var(--ink-2)" fontSize="15" textAnchor="end">{v}</text>
+                <SvgTextLtr x="72" y={mapY(v) + 5} fill="var(--ink-2)" fontSize="15" textAnchor="end">{v}</SvgTextLtr>
               </g>
             ))}
 
             {(windowMode === '48h' ? [0, 12, 24, 36, 48] : [0, 84, 168, 252, 336]).map((t) => (
               <g key={t}>
                 <line x1={mapX(t)} y1="275" x2={mapX(t)} y2="282" stroke="var(--ink-2)" />
-                <text x={mapX(t)} y="305" fill="var(--ink-2)" fontSize="16" textAnchor="middle">{t} h</text>
+                <SvgTextLtr x={mapX(t)} y="305" fill="var(--ink-2)" fontSize="16" textAnchor="middle">{t} h</SvgTextLtr>
               </g>
             ))}
 
-            <text x="20" y="155" fill="var(--ink-2)" fontSize="15" transform="rotate(-90 20 155)" textAnchor="middle">
+            <SvgTextLtr x="20" y="155" fill="var(--ink-2)" fontSize="15" transform="rotate(-90 20 155)" textAnchor="middle">
               N(t) (DSB/cell)
-            </text>
+            </SvgTextLtr>
 
-            {/* Clipped Sand Area */}
             {areaPath ? <path d={areaPath} fill="var(--sand-soft)" /> : null}
+            <path d={curvePath} fill="none" stroke="var(--ink)" strokeWidth="3.2" pathLength={100} className="anim-draw" />
 
-            {/* N(t) curve */}
-            <path d={curvePath} fill="none" stroke="var(--ink)" strokeWidth="3.2" />
-
-            {/* Selected time boundary marker */}
             {activeRow.time_h <= maxTime ? (
               <>
                 <line x1={mapX(activeRow.time_h)} y1="40" x2={mapX(activeRow.time_h)} y2="275" stroke="var(--sand)" strokeWidth="2" strokeDasharray="5 4" />
                 <circle cx={mapX(activeRow.time_h)} cy={mapY(activeRow.n_remaining_dsb_per_cell)} r="7" fill="var(--sand)" />
               </>
             ) : (
-              <text x="835" y="64" fill="var(--sand)" fontSize="16" textAnchor="end">
-                زمان انتخابی ({activeRow.time_h} h) بیرون از پنجره جزئیات ۴۸ ساعته است
-              </text>
+              <SvgTextFa x="835" y="64" fill="var(--sand)" fontSize="16" textAnchor="start">
+                زمان انتخابی (<SvgLtr>{activeRow.time_h} h</SvgLtr>) بیرون از پنجره جزئیات ۴۸ ساعته است
+              </SvgTextFa>
             )}
 
-            {cue >= 1 ? (
-              <text x="480" y="92" fill="var(--sand)" fontSize="20" fontWeight="700" textAnchor="middle">
-                مساحت زیر منحنی = تعداد شکست × زمان حضور
-              </text>
-            ) : null}
+            <SvgTextFa x="490" y="88" fill="var(--sand)" fontSize="20" fontWeight="700" textAnchor="middle">
+              مساحت زیر منحنی = تعداد شکست × زمان حضور
+            </SvgTextFa>
           </svg>
 
-          {/* Snapped slider across actual CSV rows (zero extrapolation) */}
+          {/* Snapped slider across actual CSV rows */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', borderTop: '1px solid var(--rule-quiet)', paddingTop: '10px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
               <label htmlFor="e03-time-scrub" style={{ fontSize: '18px', color: 'var(--ink-2)', whiteSpace: 'nowrap' }}>
@@ -174,7 +173,7 @@ export function Slide25IntegralTheater({ cue, resetToken }: SlideProps) {
                 </strong>
               </div>
               <div style={{ background: 'var(--surface)', padding: '8px 12px', border: '1px solid var(--rule-quiet)' }}>
-                <span style={{ color: 'var(--ink-2)' }}>زمان ماندگاری <Bdi>H_z</Bdi>: </span>
+                <span style={{ color: 'var(--ink-2)' }}>زمان ماندگاری <Bdi>H<sub>z</sub></Bdi>: </span>
                 <strong className="num-tabular"><Bdi>{activeRow.h_residence_time_h.toFixed(3)} h</Bdi></strong>
               </div>
               <div style={{ background: 'var(--surface)', padding: '8px 12px', border: '1px solid var(--sand)' }}>
@@ -185,38 +184,59 @@ export function Slide25IntegralTheater({ cue, resetToken }: SlideProps) {
           </div>
         </div>
 
-        {/* Right column: Stable LTR math + equal-area rectangle analogy */}
-        <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '12px' }}>
+        {/* Right column: Closed integral math + BiDi-clean equal-area rectangle comparison */}
+        <div className="anim-stagger-2" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '12px' }}>
           <div style={{ border: '1px solid var(--rule-strong)', background: 'var(--surface)', padding: '18px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--sand)' }}>رابطه بسته انتگرال (<Bdi>F06</Bdi>)</div>
+            <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--sand)' }}>رابطه بسته انتگرال بار آسیب</div>
             <MathBlock tex={String.raw`B(t) = \int_0^t N(u)\,du = N_0 H_z(t)`} display />
             <MathBlock tex={String.raw`H_z(t) = \frac{f(1-e^{-k_f t})}{k_f} + \frac{(1-f)(1-e^{-k_s t})}{k_s}`} display />
-            <div style={{ borderTop: '1px solid var(--rule-quiet)', paddingTop: '10px', fontSize: '18px', color: 'var(--ink-2)' }}>
-              حد مجانبی <Bdi>H_∞ = f/k_f + (1−f)/k_s ≈ {hInf.toFixed(2)} h</Bdi>: به همین دلیل حتی وقتی <Bdi>N(336h) ≈ 4.09×10⁻⁹</Bdi> ناچیز می‌شود، بار تجمعی تاریخچه (<Bdi>1015.88</Bdi>) حفظ می‌ماند.
+            <div style={{ borderTop: '1px solid var(--rule-quiet)', paddingTop: '10px', fontSize: '18px', color: 'var(--ink-2)', lineHeight: 1.6 }}>
+              حد مجانبی{' '}
+              <Bdi>
+                H<sub>∞</sub> = f/k<sub>f</sub> + (1−f)/k<sub>s</sub> ≈ {hInf.toFixed(2)} h
+              </Bdi>
+              : به همین دلیل حتی وقتی{' '}
+              <Bdi>N(336 h) ≈ 4.09×10⁻⁹</Bdi>{' '}
+              ناچیز می‌شود، بار تجمعی تاریخچه (<Bdi>1015.88</Bdi>) حفظ می‌ماند.
             </div>
           </div>
 
-          {/* Conceptual equal-area rectangle comparison (cue >= 3) */}
+          {/* Equal-area rectangle comparison with isolated BiDi equations */}
           <div
             style={{
               border: '1px solid var(--rule-quiet)',
               background: 'var(--bg)',
               padding: '14px 18px',
-              opacity: cue >= 3 ? 1 : 0.35,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '10px',
             }}
           >
-            <div style={{ fontSize: '19px', fontWeight: 700, color: 'var(--sage)', marginBottom: '8px' }}>
+            <div style={{ fontSize: '19px', fontWeight: 700, color: 'var(--sage)' }}>
               مقایسه مفهومی: انتگرال یکسان (<Bdi>10 DSB·h/cell</Bdi>)
             </div>
-            <svg viewBox="0 0 540 92" width="100%" height="84" aria-hidden="true">
-              <rect x="20" y="34" width="220" height="24" fill="var(--sand-soft)" stroke="var(--sand)" strokeWidth="1.5" />
-              <text x="130" y="80" fill="var(--ink-2)" fontSize="16" textAnchor="middle">۱ شکست × ۱۰ ساعت = ۱۰</text>
 
-              <rect x="330" y="8" width="55" height="50" fill="var(--sage-soft)" stroke="var(--sage)" strokeWidth="1.5" />
-              <text x="415" y="80" fill="var(--ink-2)" fontSize="16" textAnchor="middle">۱۰ شکست × ۱ ساعت = ۱۰</text>
-            </svg>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', alignItems: 'end' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
+                <svg viewBox="0 0 240 62" width="100%" height="58" aria-hidden="true">
+                  <rect x="10" y="32" width="220" height="24" fill="var(--sand-soft)" stroke="var(--sand)" strokeWidth="1.8" />
+                </svg>
+                <div style={{ fontSize: '17px', color: 'var(--ink-2)', textAlign: 'center' }}>
+                  ۱ شکست × ۱۰ ساعت (<Bdi>1 × 10 = 10</Bdi>)
+                </div>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
+                <svg viewBox="0 0 240 62" width="100%" height="58" aria-hidden="true">
+                  <rect x="92" y="6" width="56" height="50" fill="var(--sage-soft)" stroke="var(--sage)" strokeWidth="1.8" />
+                </svg>
+                <div style={{ fontSize: '17px', color: 'var(--ink-2)', textAlign: 'center' }}>
+                  ۱۰ شکست × ۱ ساعت (<Bdi>10 × 1 = 10</Bdi>)
+                </div>
+              </div>
+            </div>
+
             <div style={{ fontSize: '17px', color: 'var(--error)' }}>
-              یکسان فرض کردن اثر زیستی این دو تاریخچه یک فرضیه پژوهش است، نه اثبات زیست‌شناختی.
+              یکسان فرض کردن اثر زیستی این دو تاریخچه یک فرضیه مدل‌سازی است، نه اثبات زیست‌شناختی.
             </div>
           </div>
         </div>

@@ -1,0 +1,173 @@
+@keyframes slideEnterUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes drawPath {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes barGrowX {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes barGrowY {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes subtlePulse {
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes trackFlow {
+  from {
+    stroke-dashoffset: 64;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.anim-enter {
+  animation: slideEnterUp var(--dur-med) var(--ease-calm) both;
+}
+
+.anim-stagger-1 {
+  animation: slideEnterUp var(--dur-med) var(--ease-calm) 60ms both;
+}
+
+.anim-stagger-2 {
+  animation: slideEnterUp var(--dur-med) var(--ease-calm) 130ms both;
+}
+
+.anim-stagger-3 {
+  animation: slideEnterUp var(--dur-med) var(--ease-calm) 200ms both;
+}
+
+.anim-stagger-4 {
+  animation: slideEnterUp var(--dur-med) var(--ease-calm) 270ms both;
+}
+
+.anim-stagger-5 {
+  animation: slideEnterUp var(--dur-med) var(--ease-calm) 340ms both;
+}
+
+.anim-stagger-6 {
+  animation: slideEnterUp var(--dur-med) var(--ease-calm) 410ms both;
+}
+
+.anim-draw {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: drawPath 520ms var(--ease-calm) 80ms forwards;
+}
+
+.anim-draw-slow {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: drawPath 700ms var(--ease-calm) 100ms forwards;
+}
+
+.anim-bar-x {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: barGrowX 650ms var(--ease-calm) 180ms both;
+}
+
+.anim-bar-x-rtl {
+  transform-box: fill-box;
+  transform-origin: right center;
+  animation: barGrowX 650ms var(--ease-calm) 180ms both;
+}
+
+.anim-bar-y {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: barGrowY 650ms var(--ease-calm) 180ms both;
+}
+
+.anim-pulse {
+  animation: subtlePulse 2.8s ease-in-out infinite;
+}
+
+.anim-track-flow {
+  animation: trackFlow 2.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-enter,
+  .anim-stagger-1,
+  .anim-stagger-2,
+  .anim-stagger-3,
+  .anim-stagger-4,
+  .anim-stagger-5,
+  .anim-stagger-6,
+  .anim-bar-x,
+  .anim-bar-x-rtl,
+  .anim-bar-y {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .anim-draw,
+  .anim-draw-slow {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+  .anim-pulse,
+  .anim-track-flow {
+    animation: none !important;
+  }
+}
+
+[data-reduced-motion='true'] .anim-enter,
+[data-reduced-motion='true'] .anim-stagger-1,
+[data-reduced-motion='true'] .anim-stagger-2,
+[data-reduced-motion='true'] .anim-stagger-3,
+[data-reduced-motion='true'] .anim-stagger-4,
+[data-reduced-motion='true'] .anim-stagger-5,
+[data-reduced-motion='true'] .anim-stagger-6,
+[data-reduced-motion='true'] .anim-bar-x,
+[data-reduced-motion='true'] .anim-bar-y {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+[data-reduced-motion='true'] .anim-draw,
+[data-reduced-motion='true'] .anim-draw-slow {
+  animation: none !important;
+  stroke-dashoffset: 0 !important;
+}
+
+[data-reduced-motion='true'] .anim-pulse,
+[data-reduced-motion='true'] .anim-track-flow {
+  animation: none !important;
+}

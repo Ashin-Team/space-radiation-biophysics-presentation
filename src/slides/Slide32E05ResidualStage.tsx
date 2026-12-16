@@ -2,14 +2,14 @@ import { useEffect, useState } from 'react';
 import { Bdi } from '../components/Bdi';
 import { EpistemicTag } from '../components/EpistemicTag';
 import { MathBlock } from '../components/MathBlock';
+import { SvgTextFa, SvgTextLtr } from '../components/SvgText';
 import { RESEARCH_DATA } from '../data/generated/researchData';
 import { getE05Cases, getE05OverallMetrics } from '../data/researchSelectors';
 import type { SlideProps } from './types';
 
-export function Slide32E05ResidualStage({ cue, resetToken }: SlideProps) {
+export function Slide32E05ResidualStage({ resetToken }: SlideProps) {
   const cases = getE05Cases();
   const overall = getE05OverallMetrics();
-  // Default selected: HDF Fe 0.5 Gy (largest C underestimate -36.41 pp)
   const defaultIdx = cases.findIndex((c) => c.cell_type === 'HDF' && c.particle === 'Fe' && c.dose_gy === 0.5);
   const [selectedIdx, setSelectedIdx] = useState<number>(defaultIdx >= 0 ? defaultIdx : 0);
 
@@ -18,9 +18,6 @@ export function Slide32E05ResidualStage({ cue, resetToken }: SlideProps) {
   }, [resetToken, defaultIdx]);
 
   const active = cases[selectedIdx] ?? cases[0];
-  const showTopOutliers = cue >= 1;
-  const showMetrics = cue >= 2;
-
   const isTop3Outlier = (c: (typeof cases)[number]) => c.residual_c_pp < -30;
 
   // Equal-axis square scatter 0..85%
@@ -33,12 +30,18 @@ export function Slide32E05ResidualStage({ cue, resetToken }: SlideProps) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', justifyContent: 'space-between', gap: '10px' }}>
-      <div className="slide-header" style={{ marginBottom: '2px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
-          <EpistemicTag kind="model-prediction" detail="E05 (جدول‌های ۹–۱۰ و شکل‌های ۱۳–۱۴) — ۱۲ شرط یونی (گاما در ارزیابی وارد نشده)" />
-          <span style={{ fontSize: '18px', color: 'var(--ink-2)' }}>
-            دایره: <Bdi>A</Bdi> | مربع: <Bdi>B</Bdi> | مثلث: <Bdi>C</Bdi>
-          </span>
+      <div className="slide-header anim-enter" style={{ marginBottom: '2px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+          <EpistemicTag kind="model-prediction" detail="ارزیابی بر ۱۲ شرط یونی (داده‌های گاما در خطای آزمون وارد نشده‌اند)" />
+          {/* Explicit color + shape legend for Models A, B, C */}
+          <div style={{ display: 'flex', gap: '18px', fontSize: '18px', alignItems: 'center', flexWrap: 'wrap' }}>
+            <span style={{ color: 'var(--ink-2)', fontWeight: 600 }}>● مدل <Bdi>A</Bdi></span>
+            <span style={{ color: 'var(--sage)', fontWeight: 700 }}>■ مدل <Bdi>B</Bdi></span>
+            <span style={{ color: 'var(--sand)', fontWeight: 700 }}>▲ مدل <Bdi>C</Bdi></span>
+            <span style={{ color: 'var(--error)', fontWeight: 700 }}>
+              ▲ کم‌برآورد بزرگ مدل <Bdi>C</Bdi> (<bdi dir="ltr">e &lt; −30 pp</bdi>)
+            </span>
+          </div>
         </div>
         <h1 className="slide-title">آزمایش ۵: پیش‌بینی در برابر مشاهده</h1>
       </div>
@@ -55,58 +58,45 @@ export function Slide32E05ResidualStage({ cue, resetToken }: SlideProps) {
         className="slide-grid-2col"
       >
         {/* Left: Square Equal-Axis Observed vs Predicted Scatter */}
-        <div style={{ border: '1px solid var(--rule-strong)', background: 'var(--bg)', padding: '12px 14px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: 0 }}>
+        <div
+          className="anim-stagger-1"
+          style={{
+            border: '1px solid var(--rule-strong)',
+            background: 'var(--bg)',
+            padding: '12px 14px',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            minHeight: 0,
+          }}
+        >
           <svg viewBox="0 0 470 465" width="100%" style={{ flex: 1, minHeight: 0, maxHeight: '590px' }} role="img" aria-label="نمودار مربع پیش‌بینی در برابر مشاهده روی ۱۲ شرط یونی با خط y=x">
-            {/* Equal axes 0..85% */}
             <line x1="65" y1="410" x2="430" y2="410" stroke="var(--rule-strong)" strokeWidth="1.5" />
             <line x1="65" y1="45" x2="65" y2="410" stroke="var(--rule-strong)" strokeWidth="1.5" />
             {[0, 20, 40, 60, 80].map((v) => (
               <g key={v}>
                 <line x1="60" y1={mapScatterY(v)} x2="430" y2={mapScatterY(v)} stroke="var(--chart-grid)" />
                 <line x1={mapScatter(v)} y1="45" x2={mapScatter(v)} y2="415" stroke="var(--chart-grid)" />
-                <text x="52" y={mapScatterY(v) + 4} fill="var(--ink-2)" fontSize="13" textAnchor="end">{v}</text>
-                <text x={mapScatter(v)} y="432" fill="var(--ink-2)" fontSize="13" textAnchor="middle">{v}</text>
+                <SvgTextLtr x="52" y={mapScatterY(v) + 4} fill="var(--ink-2)" fontSize="13" textAnchor="end">{v}</SvgTextLtr>
+                <SvgTextLtr x={mapScatter(v)} y="432" fill="var(--ink-2)" fontSize="13" textAnchor="middle">{v}</SvgTextLtr>
               </g>
             ))}
-            <text x="248" y="454" fill="var(--ink-2)" fontSize="14" textAnchor="middle">مشاهده تقریبی Pitcher (%)</text>
-            <text x="18" y="228" fill="var(--ink-2)" fontSize="14" transform="rotate(-90 18 228)" textAnchor="middle">پیش‌بینی مدل (%)</text>
+            <SvgTextFa x="248" y="454" fill="var(--ink-2)" fontSize="14" textAnchor="middle">مشاهده تقریبی Pitcher (%)</SvgTextFa>
+            <SvgTextFa x="18" y="228" fill="var(--ink-2)" fontSize="14" transform="rotate(-90 18 228)" textAnchor="middle">پیش‌بینی مدل (%)</SvgTextFa>
 
             {/* y = x ideal diagonal */}
             <line x1={mapScatter(0)} y1={mapScatterY(0)} x2={mapScatter(85)} y2={mapScatterY(85)} stroke="var(--sand)" strokeWidth="1.6" strokeDasharray="6 4" />
 
             {/* Vertical signed residual links for selected condition */}
-            <line
-              x1={mapScatter(active.observed_percent)}
-              y1={mapScatterY(active.observed_percent)}
-              x2={mapScatter(active.observed_percent)}
-              y2={mapScatterY(active.pred_a_percent)}
-              stroke="var(--ink-2)"
-              strokeWidth="1.5"
-              strokeDasharray="3 3"
-            />
-            <line
-              x1={mapScatter(active.observed_percent)}
-              y1={mapScatterY(active.observed_percent)}
-              x2={mapScatter(active.observed_percent)}
-              y2={mapScatterY(active.pred_b_percent)}
-              stroke="var(--sage)"
-              strokeWidth="2"
-            />
-            <line
-              x1={mapScatter(active.observed_percent)}
-              y1={mapScatterY(active.observed_percent)}
-              x2={mapScatter(active.observed_percent)}
-              y2={mapScatterY(active.pred_c_percent)}
-              stroke="var(--error)"
-              strokeWidth="2.2"
-            />
+            <line x1={mapScatter(active.observed_percent)} y1={mapScatterY(active.observed_percent)} x2={mapScatter(active.observed_percent)} y2={mapScatterY(active.pred_a_percent)} stroke="var(--ink-2)" strokeWidth="1.5" strokeDasharray="3 3" />
+            <line x1={mapScatter(active.observed_percent)} y1={mapScatterY(active.observed_percent)} x2={mapScatter(active.observed_percent)} y2={mapScatterY(active.pred_b_percent)} stroke="var(--sage)" strokeWidth="2" />
+            <line x1={mapScatter(active.observed_percent)} y1={mapScatterY(active.observed_percent)} x2={mapScatter(active.observed_percent)} y2={mapScatterY(active.pred_c_percent)} stroke="var(--error)" strokeWidth="2.2" />
 
-            {/* All 12 cases (never hiding outliers) */}
             {cases.map((c, idx) => {
               const x = mapScatter(c.observed_percent);
               const isSel = idx === selectedIdx;
-              const isOut = showTopOutliers && isTop3Outlier(c);
-              const op = isSel || isOut ? 1 : 0.62;
+              const isOut = isTop3Outlier(c);
+              const op = isSel || isOut ? 1 : 0.72;
               const yA = mapScatterY(c.pred_a_percent);
               const yB = mapScatterY(c.pred_b_percent);
               const yC = mapScatterY(c.pred_c_percent);
@@ -123,7 +113,7 @@ export function Slide32E05ResidualStage({ cue, resetToken }: SlideProps) {
             })}
           </svg>
 
-          {/* Stable readout card for linked selected case */}
+          {/* Linked readout card */}
           <div style={{ borderTop: '1px solid var(--rule-quiet)', paddingTop: '8px', fontSize: '17px', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
             <strong style={{ color: 'var(--sand)' }}>
               <Bdi>{active.cell_type} | {active.particle} {active.dose_gy} Gy</Bdi>
@@ -134,25 +124,28 @@ export function Slide32E05ResidualStage({ cue, resetToken }: SlideProps) {
           </div>
         </div>
 
-        {/* Right: Linked Horizontal Signed Residuals (all 12 cases) + Aggregate Metrics */}
-        <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '8px', minHeight: 0 }}>
+        {/* Right: Linked Horizontal Signed Residuals + Aggregate Metrics */}
+        <div className="anim-stagger-2" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '8px', minHeight: 0 }}>
           <div style={{ border: '1px solid var(--rule-strong)', background: 'var(--bg)', padding: '10px 14px', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-            <div style={{ fontSize: '18px', fontWeight: 700, color: 'var(--sand)', marginBottom: '4px' }}>
-              باقیمانده‌های علامت‌دار ۱۲ شرط (<Bdi>S_pred − S_obs</Bdi> به واحد درصد <Bdi>pp</Bdi>)
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px', gap: '8px', flexWrap: 'wrap' }}>
+              <span style={{ fontSize: '18px', fontWeight: 700, color: 'var(--sand)' }}>
+                باقی‌مانده‌های علامت‌دار ۱۲ شرط (<Bdi>S<sub>pred</sub> − S<sub>obs</sub></Bdi>؛ <Bdi>pp</Bdi>)
+              </span>
+              <span style={{ fontSize: '14px', color: 'var(--ink-2)' }}>ترتیب میله‌ها از بالا: A (خاکستری)، B (سبز)، C (شنی/قرمز)</span>
             </div>
-            <svg viewBox="0 0 490 296" width="100%" style={{ flex: 1, minHeight: 0, maxHeight: '355px' }} role="img" aria-label="نمودار باقیمانده علامت‌دار مدل‌های A، B و C برای هر ۱۲ شرط">
+            <svg viewBox="0 0 490 296" width="100%" style={{ flex: 1, minHeight: 0, maxHeight: '355px' }} role="img" aria-label="نمودار باقی‌مانده علامت‌دار مدل‌های A، B و C برای هر ۱۲ شرط">
               <line x1={resZeroX} y1="6" x2={resZeroX} y2="278" stroke="var(--ink)" strokeWidth="1.5" />
               {[-40, -20, 0, 10].map((v) => (
                 <g key={v}>
                   <line x1={mapResX(v)} y1="6" x2={mapResX(v)} y2="278" stroke={v === 0 ? 'var(--ink)' : 'var(--chart-grid)'} />
-                  <text x={mapResX(v)} y="292" fill="var(--ink-2)" fontSize="12" textAnchor="middle">{v}</text>
+                  <SvgTextLtr x={mapResX(v)} y="292" fill="var(--ink-2)" fontSize="12" textAnchor="middle">{v}</SvgTextLtr>
                 </g>
               ))}
 
               {cases.map((c, idx) => {
                 const y = 12 + idx * 22;
                 const isSel = idx === selectedIdx;
-                const isOut = showTopOutliers && isTop3Outlier(c);
+                const isOut = isTop3Outlier(c);
                 const drawBar = (val: number, dy: number, color: string) => {
                   const xVal = mapResX(val);
                   const x = Math.min(xVal, resZeroX);
@@ -162,9 +155,9 @@ export function Slide32E05ResidualStage({ cue, resetToken }: SlideProps) {
                 return (
                   <g key={idx} style={{ cursor: 'pointer' }} onClick={() => setSelectedIdx(idx)}>
                     <rect x="4" y={y - 2} width="480" height="20" fill={isSel ? 'var(--sand-soft)' : 'transparent'} />
-                    <text x="172" y={y + 12} fill={isOut ? 'var(--error)' : isSel ? 'var(--sand)' : 'var(--ink-2)'} fontSize="12" fontWeight={isSel || isOut ? '700' : '400'} textAnchor="end">
+                    <SvgTextLtr x="172" y={y + 12} fill={isOut ? 'var(--error)' : isSel ? 'var(--sand)' : 'var(--ink-2)'} fontSize="12" fontWeight={isSel || isOut ? '700' : '400'} textAnchor="end">
                       {c.cell_type} {c.particle} {c.dose_gy}Gy
-                    </text>
+                    </SvgTextLtr>
                     {drawBar(c.residual_a_pp, 1, 'var(--ink-2)')}
                     {drawBar(c.residual_b_pp, 6.5, 'var(--sage)')}
                     {drawBar(c.residual_c_pp, 12, isOut ? 'var(--error)' : 'var(--sand)')}
@@ -174,13 +167,12 @@ export function Slide32E05ResidualStage({ cue, resetToken }: SlideProps) {
             </svg>
           </div>
 
-          {/* Aggregate MAE / RMSE table & formulas */}
+          {/* Aggregate MAE / RMSE table */}
           <div
             style={{
               border: '1px solid var(--rule-strong)',
               background: 'var(--surface)',
               padding: '10px 14px',
-              opacity: showMetrics ? 1 : 0.45,
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px', fontSize: '17px' }}>
@@ -207,7 +199,11 @@ export function Slide32E05ResidualStage({ cue, resetToken }: SlideProps) {
                       {m.model_id === 'B'
                         ? `کمترین خطای کل (پروتون: ${RESEARCH_DATA.e05MetricsSummary.find((r) => r.group_value === 'H' && r.model_id === 'B')!.rmse_pp.toFixed(2)})`
                         : m.model_id === 'C'
-                          ? `Fe: 21.39 (<B) ولی H: 26.83 (>B)`
+                          ? (
+                            <>
+                              <bdi dir="ltr">Fe: 21.39 (&lt; B)</bdi> ولی <bdi dir="ltr">H: 26.83 (&gt; B)</bdi>
+                            </>
+                          )
                           : 'وابسته به دوز تنها'}
                     </td>
                   </tr>
@@ -218,7 +214,7 @@ export function Slide32E05ResidualStage({ cue, resetToken }: SlideProps) {
         </div>
       </div>
 
-      <div className="takeaway-line" style={{ fontSize: '21px' }}>
+      <div className="takeaway-line anim-stagger-3" style={{ fontSize: '21px' }}>
         <Bdi>C</Bdi> از <Bdi>A</Bdi> کم‌خطاتر است (حدود <Bdi>16.5%</Bdi> کاهش <Bdi>RMSE</Bdi>)، اما <Bdi>B</Bdi> در کل داده‌ها عملکرد بهتری دارد (<Bdi>C</Bdi> حدود <Bdi>8.1%</Bdi> خطای بیشتری از <Bdi>B</Bdi> دارد).
       </div>
     </div>

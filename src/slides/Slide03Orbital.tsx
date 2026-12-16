@@ -1,17 +1,18 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import * as THREE from 'three';
 import { Bdi } from '../components/Bdi';
 import { EpistemicTag } from '../components/EpistemicTag';
+import { SvgTextFa } from '../components/SvgText';
 import { ThreeStage, type ThreeSceneContext } from '../components/ThreeStage';
 import type { SlideProps } from './types';
 
-function OrbitalFallbackSvg({ cue }: { cue: number }) {
+function OrbitalFallbackSvg() {
   return (
     <svg viewBox="0 0 1120 680" width="100%" height="100%" role="img" aria-label="شماتیک زمین، جو و مگنتوسفر در برابر SEP و GCR">
-      {/* Off-frame solar direction indicator */}
-      <text x="1080" y="72" fill="var(--sand)" fontSize="22" fontWeight="700" textAnchor="end">
+      {/* Solar direction indicator */}
+      <SvgTextFa x="1080" y="68" fill="var(--sand)" fontSize="22" fontWeight="700" textAnchor="start">
         جهت تابش خورشیدی (خارج از کادر) ←
-      </text>
+      </SvgTextFa>
 
       {/* Asymmetric magnetosphere */}
       <path
@@ -27,39 +28,39 @@ function OrbitalFallbackSvg({ cue }: { cue: number }) {
       <circle cx="560" cy="340" r="126" fill="var(--surface)" stroke="var(--ink)" strokeWidth="2.5" />
       {/* LEO ring */}
       <circle cx="560" cy="340" r="172" fill="none" stroke="var(--sand)" strokeWidth="1.5" />
-      <text x="560" y="154" fill="var(--sand)" fontSize="20" textAnchor="middle">
+      <SvgTextFa x="560" y="150" fill="var(--sand)" fontSize="20" textAnchor="middle">
         مدار پایین زمین (حفاظت نسبی)
-      </text>
+      </SvgTextFa>
 
-      {/* SEP paths from sunward side */}
+      {/* SEP paths */}
       <path d="M 1050 220 Q 860 225, 760 150" fill="none" stroke="var(--sand)" strokeWidth="2.8" />
       <path d="M 1050 295 Q 890 300, 810 420" fill="none" stroke="var(--sand)" strokeWidth="2.8" />
 
-      {/* GCR multi-directional straight high-energy tracks */}
-      <line x1="150" y1="80" x2="430" y2="270" stroke="var(--error)" strokeWidth="2" strokeDasharray="6 4" />
-      <line x1="200" y1="600" x2="450" y2="410" stroke="var(--error)" strokeWidth="2" strokeDasharray="6 4" />
-      <line x1="920" y1="590" x2="670" y2="430" stroke="var(--error)" strokeWidth="2" strokeDasharray="6 4" />
+      {/* GCR multi-directional tracks */}
+      <line x1="150" y1="80" x2="430" y2="270" stroke="var(--error)" strokeWidth="2" strokeDasharray="6 4" className="anim-track-flow" />
+      <line x1="200" y1="600" x2="450" y2="410" stroke="var(--error)" strokeWidth="2" strokeDasharray="6 4" className="anim-track-flow" />
+      <line x1="920" y1="590" x2="670" y2="430" stroke="var(--error)" strokeWidth="2" strokeDasharray="6 4" className="anim-track-flow" />
 
-      {/* Interplanetary probe marker */}
-      <circle cx="150" cy="340" r="7" fill="var(--error)" />
-      <text x="150" y="382" fill="var(--ink)" fontSize="20" textAnchor="middle">
+      {/* Interplanetary marker */}
+      <circle cx="150" cy="340" r="7" fill="var(--error)" className="anim-pulse" />
+      <SvgTextFa x="150" y="382" fill="var(--ink)" fontSize="20" textAnchor="middle">
         مسیر بین‌سیاره‌ای
-      </text>
+      </SvgTextFa>
 
-      {cue >= 2 ? (
-        <g>
-          <rect x="690" y="540" width="380" height="92" fill="var(--bg)" stroke="var(--sand)" strokeWidth="2" />
-          <line x1="720" y1="586" x2="1040" y2="586" stroke="var(--sand)" strokeWidth="3" />
-          <text x="880" y="566" fill="var(--sand)" fontSize="20" fontWeight="700" textAnchor="middle">
-            نمونه یک ردپای تابشی در اسلاید بعد
-          </text>
-        </g>
-      ) : null}
+      <g>
+        <rect x="690" y="546" width="380" height="90" fill="var(--bg)" stroke="var(--sand)" strokeWidth="1.8" />
+        <line x1="720" y1="596" x2="1040" y2="596" stroke="var(--sand)" strokeWidth="3" strokeDasharray="10 6" className="anim-track-flow" />
+        <SvgTextFa x="880" y="574" fill="var(--sand)" fontSize="20" fontWeight="700" textAnchor="middle">
+          یک ردپای ذره برای تحلیل کمی
+        </SvgTextFa>
+      </g>
     </svg>
   );
 }
 
-export function Slide03Orbital({ cue, reducedMotion }: SlideProps) {
+export function Slide03Orbital({ cue, reducedMotion, theme }: SlideProps) {
+  const [leoZoom, setLeoZoom] = useState(false);
+
   const setupScene = useCallback((ctx: ThreeSceneContext) => {
     const { scene, camera, renderer } = ctx;
     const disposables: Array<{ dispose: () => void }> = [];
@@ -70,10 +71,9 @@ export function Slide03Orbital({ cue, reducedMotion }: SlideProps) {
     scene.add(ambient, dir);
 
     const group = new THREE.Group();
-    group.position.set(-0.4, 0, 0);
+    group.position.set(-0.35, 0, 0);
     scene.add(group);
 
-    // Matte Earth sphere
     const earthGeo = new THREE.SphereGeometry(1.45, 36, 28);
     const earthMat = new THREE.MeshStandardMaterial({
       color: 0x394039,
@@ -84,7 +84,6 @@ export function Slide03Orbital({ cue, reducedMotion }: SlideProps) {
     group.add(earth);
     disposables.push(earthGeo, earthMat);
 
-    // Geodetic wireframe suggestion
     const wireGeo = new THREE.SphereGeometry(1.47, 16, 12);
     const wireMat = new THREE.MeshBasicMaterial({
       color: 0x70776d,
@@ -95,7 +94,6 @@ export function Slide03Orbital({ cue, reducedMotion }: SlideProps) {
     group.add(new THREE.Mesh(wireGeo, wireMat));
     disposables.push(wireGeo, wireMat);
 
-    // Thin atmospheric shell
     const atmoGeo = new THREE.RingGeometry(1.64, 1.72, 64);
     const atmoMat = new THREE.MeshBasicMaterial({
       color: 0xc5c8c1,
@@ -106,13 +104,11 @@ export function Slide03Orbital({ cue, reducedMotion }: SlideProps) {
     group.add(new THREE.Mesh(atmoGeo, atmoMat));
     disposables.push(atmoGeo, atmoMat);
 
-    // LEO ring
     const leoGeo = new THREE.RingGeometry(1.94, 1.97, 72);
     const leoMat = new THREE.MeshBasicMaterial({ color: 0xd1b483, side: THREE.DoubleSide });
     group.add(new THREE.Mesh(leoGeo, leoMat));
     disposables.push(leoGeo, leoMat);
 
-    // Asymmetric magnetospheric envelope curves
     const magMat = new THREE.LineBasicMaterial({ color: 0x9dae9a, transparent: true, opacity: 0.8 });
     disposables.push(magMat);
     for (const sign of [-1, 1]) {
@@ -128,7 +124,6 @@ export function Slide03Orbital({ cue, reducedMotion }: SlideProps) {
       disposables.push(g);
     }
 
-    // Conceptual SEP trajectories (deflected arcs from sunward right)
     const sepMat = new THREE.LineBasicMaterial({ color: 0xd1b483 });
     disposables.push(sepMat);
     for (const yOff of [-1.2, 0.9, 1.6]) {
@@ -142,7 +137,6 @@ export function Slide03Orbital({ cue, reducedMotion }: SlideProps) {
       disposables.push(g);
     }
 
-    // Conceptual GCR straight multi-directional trajectories
     const gcrMat = new THREE.LineDashedMaterial({ color: 0xd79d8b, dashSize: 0.24, gapSize: 0.14 });
     disposables.push(gcrMat);
     const gcrSegs = [
@@ -158,27 +152,43 @@ export function Slide03Orbital({ cue, reducedMotion }: SlideProps) {
       disposables.push(g);
     }
 
-    camera.position.set(0, 0, 8.8);
-    let targetZ = 8.8;
+    camera.position.set(-0.3, 0, 8.6);
+    let targetZ = 8.6;
     let targetX = -0.3;
 
     return {
       updateCue: (c: number) => {
-        if (c === 0) {
-          targetZ = 8.8;
-          targetX = -0.3;
-        } else if (c === 1) {
-          targetZ = 5.9;
-          targetX = 0.65;
+        if (c === 1) {
+          targetZ = 5.8;
+          targetX = 0.55;
         } else {
-          targetZ = 7.4;
-          targetX = -0.8;
+          targetZ = 8.6;
+          targetX = -0.3;
+        }
+      },
+      updateTheme: (mode: 'dark' | 'light') => {
+        if (mode === 'light') {
+          earthMat.color.setHex(0x6b7369);
+          wireMat.color.setHex(0x4e544c);
+          atmoMat.color.setHex(0x6a7167);
+          leoMat.color.setHex(0x8d652b);
+          magMat.color.setHex(0x4b6650);
+          sepMat.color.setHex(0x8d652b);
+          gcrMat.color.setHex(0xa64d3a);
+        } else {
+          earthMat.color.setHex(0x394039);
+          wireMat.color.setHex(0x70776d);
+          atmoMat.color.setHex(0xc5c8c1);
+          leoMat.color.setHex(0xd1b483);
+          magMat.color.setHex(0x9dae9a);
+          sepMat.color.setHex(0xd1b483);
+          gcrMat.color.setHex(0xd79d8b);
         }
       },
       renderFrame: (elapsed: number) => {
-        camera.position.z += (targetZ - camera.position.z) * 0.18;
-        camera.position.x += (targetX - camera.position.x) * 0.18;
-        earth.rotation.y = elapsed * 0.08;
+        camera.position.z += (targetZ - camera.position.z) * 0.14;
+        camera.position.x += (targetX - camera.position.x) * 0.14;
+        earth.rotation.y = elapsed * 0.12;
         renderer.render(scene, camera);
       },
       dispose: () => {
@@ -188,9 +198,20 @@ export function Slide03Orbital({ cue, reducedMotion }: SlideProps) {
   }, []);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', justifyContent: 'space-between' }}>
-      <div className="slide-header">
-        <EpistemicTag kind="educational-schematic" detail="بخش ۱.۱ گزارش — سپر زمین و منابع تابش فضایی" />
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', justifyContent: 'space-between', gap: '12px' }}>
+      <div className="slide-header anim-enter" style={{ marginBottom: '6px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <EpistemicTag kind="educational-schematic" detail="سپر مغناطیسی زمین و میدان‌های تابش فضایی" />
+          <button
+            type="button"
+            className="stage-action-btn"
+            aria-pressed={leoZoom}
+            onClick={() => setLeoZoom((v) => !v)}
+            style={{ fontSize: '18px', padding: '6px 14px' }}
+          >
+            {leoZoom ? 'نمای کلی مگنتوسفر' : 'بزرگ‌نمایی مدار پایین (LEO)'}
+          </button>
+        </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '24px' }}>
           <h1 className="slide-title">بیرون از سپر زمین</h1>
           <span className="slide-subtitle" style={{ color: 'var(--sand)' }}>
@@ -211,6 +232,7 @@ export function Slide03Orbital({ cue, reducedMotion }: SlideProps) {
         className="slide-grid-2col"
       >
         <div
+          className="anim-stagger-1"
           style={{
             height: '100%',
             minHeight: '420px',
@@ -220,39 +242,38 @@ export function Slide03Orbital({ cue, reducedMotion }: SlideProps) {
           }}
         >
           <ThreeStage
-            cue={cue}
+            cue={leoZoom ? 1 : cue}
             reducedMotion={reducedMotion}
+            theme={theme}
             setupScene={setupScene}
-            fallback={<OrbitalFallbackSvg cue={cue} />}
+            fallback={<OrbitalFallbackSvg />}
             ariaLabel="نمایش سه‌بعدی شماتیک زمین، مگنتوسفر و میدان‌های SEP و GCR"
           />
-          {cue >= 2 ? (
-            <div
-              style={{
-                position: 'absolute',
-                left: '24px',
-                bottom: '24px',
-                background: 'var(--surface)',
-                border: '1px solid var(--sand)',
-                padding: '12px 18px',
-                fontSize: '20px',
-              }}
-            >
-              <div style={{ color: 'var(--sand)', fontWeight: 700, marginBottom: '6px' }}>
-                جداسازی یک ردپای نمونه برای سنجش کمی (اسلاید ۴)
-              </div>
-              <svg viewBox="0 0 320 26" width="320" height="26" aria-hidden="true">
-                <line x1="8" y1="13" x2="300" y2="13" stroke="var(--sand)" strokeWidth="3" />
-                <circle cx="95" cy="13" r="4" fill="var(--ink)" />
-                <circle cx="170" cy="13" r="4" fill="var(--ink)" />
-                <circle cx="245" cy="13" r="4" fill="var(--ink)" />
-              </svg>
+          <div
+            style={{
+              position: 'absolute',
+              left: '20px',
+              bottom: '20px',
+              background: 'var(--surface)',
+              border: '1px solid var(--sand)',
+              padding: '10px 16px',
+              fontSize: '19px',
+            }}
+          >
+            <div style={{ color: 'var(--sand)', fontWeight: 700, marginBottom: '6px' }}>
+              جداسازی یک ردپای نمونه برای سنجش کمی
             </div>
-          ) : null}
+            <svg viewBox="0 0 320 24" width="300" height="22" aria-hidden="true">
+              <line x1="8" y1="12" x2="310" y2="12" stroke="var(--sand)" strokeWidth="2.6" strokeDasharray="10 6" className="anim-track-flow" />
+              <circle cx="95" cy="12" r="4.5" fill="var(--ink)" />
+              <circle cx="170" cy="12" r="4.5" fill="var(--ink)" />
+              <circle cx="245" cy="12" r="4.5" fill="var(--ink)" />
+            </svg>
+          </div>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
-          <div style={{ borderInlineStart: '3px solid var(--sand)', paddingInlineStart: '16px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          <div className="anim-stagger-2" style={{ borderInlineStart: '3px solid var(--sand)', paddingInlineStart: '16px' }}>
             <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--sand)' }}>
               <Bdi>SEP</Bdi>: افزایش‌های مقطعی، عمدتاً پروتون
             </div>
@@ -261,16 +282,16 @@ export function Slide03Orbital({ cue, reducedMotion }: SlideProps) {
             </div>
           </div>
 
-          <div style={{ borderInlineStart: '3px solid var(--error)', paddingInlineStart: '16px' }}>
+          <div className="anim-stagger-3" style={{ borderInlineStart: '3px solid var(--error)', paddingInlineStart: '16px' }}>
             <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--error)' }}>
-              <Bdi>GCR</Bdi>: نسبتاً پیوسته، عمدتاً پروتون و هلیوم با سهم کم یون‌های سنگین
+              <Bdi>GCR</Bdi>: نسبتاً پیوسته، عمدتاً پروتون و هلیوم
             </div>
             <div style={{ fontSize: '20px', color: 'var(--ink-2)', marginTop: '4px' }}>
-              هسته‌های پرانرژی <Bdi>HZE</Bdi> (مانند آهن و سیلیکون) با فراوانی کمتر اما آسیب پیچیده‌تر.
+              با سهم کوچک‌تر اما اثرگذار از هسته‌های سنگین پرانرژی <Bdi>HZE</Bdi> (مانند آهن و سیلیکون).
             </div>
           </div>
 
-          <div style={{ borderInlineStart: '3px solid var(--sage)', paddingInlineStart: '16px' }}>
+          <div className="anim-stagger-4" style={{ borderInlineStart: '3px solid var(--sage)', paddingInlineStart: '16px' }}>
             <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--sage)' }}>
               حفاظت نسبی در مدار پایین زمین
             </div>
@@ -281,8 +302,8 @@ export function Slide03Orbital({ cue, reducedMotion }: SlideProps) {
         </div>
       </div>
 
-      <div className="caveat-line">
-        میدان واقعی فضا مختلط و طولانی‌مدت است؛ آزمایش‌ها پرتودهی کنترل‌شده دارند.
+      <div className="caveat-line anim-stagger-5">
+        میدان واقعی فضا مختلط و طولانی‌مدت است؛ آزمایش‌های سلولی پرتودهی حاد کنترل‌شده دارند.
       </div>
     </div>
   );

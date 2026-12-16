@@ -2,17 +2,18 @@ import { useEffect, useState } from 'react';
 import { Bdi } from '../components/Bdi';
 import { EpistemicTag } from '../components/EpistemicTag';
 import { MathBlock } from '../components/MathBlock';
+import { SvgTextFa, SvgTextLtr } from '../components/SvgText';
 import { getTimeCourse } from '../data/researchSelectors';
 import type { SlideProps } from './types';
 
-export function Slide23TwoTempo({ cue, resetToken }: SlideProps) {
+export function Slide23TwoTempo({ resetToken }: SlideProps) {
   const rows = getTimeCourse('IMR-90', 'Fe').filter((r) => r.time_h <= 48);
   const presetTimes = [0, 4, 12, 24, 48];
   const [selectedTime, setSelectedTime] = useState<number>(12);
 
   useEffect(() => {
-    setSelectedTime(cue >= 2 ? 24 : 12);
-  }, [cue, resetToken]);
+    setSelectedTime(12);
+  }, [resetToken]);
 
   const activeRow = rows.reduce((best, r) =>
     Math.abs(r.time_h - selectedTime) < Math.abs(best.time_h - selectedTime) ? r : best
@@ -31,8 +32,8 @@ export function Slide23TwoTempo({ cue, resetToken }: SlideProps) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', justifyContent: 'space-between', gap: '10px' }}>
-      <div className="slide-header" style={{ marginBottom: '2px' }}>
-        <EpistemicTag kind="model-prediction" detail="بخش ۳.۳، روابط F04/F05 و داده ثبت‌شده Fe 1 Gy IMR-90" />
+      <div className="slide-header anim-enter" style={{ marginBottom: '2px' }}>
+        <EpistemicTag kind="model-prediction" detail="مدل سینتیک دوآهنگی ترمیم و داده ثبت‌شده Fe 1 Gy (IMR-90)" />
         <h1 className="slide-title">دو نرخ ترمیم، یک تاریخچه آسیب</h1>
       </div>
 
@@ -47,14 +48,13 @@ export function Slide23TwoTempo({ cue, resetToken }: SlideProps) {
         }}
         className="slide-grid-2col"
       >
-        {/* Right: Staged F04 derivation + F05 misrepair split */}
-        <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '12px' }}>
-          {/* Split bar of N0 -> f N0 and (1-f) N0 */}
+        {/* Right: Staged kinetic derivation + misrepair split */}
+        <div className="anim-stagger-1" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '12px' }}>
           <div style={{ border: '1px solid var(--rule-strong)', background: 'var(--surface)', padding: '14px 18px' }}>
             <div style={{ fontSize: '19px', color: 'var(--ink-2)', marginBottom: '8px' }}>
               تفکیک جمعیت اولیه شکست‌ها در <Bdi>Fe (f = 0.3030)</Bdi>:
             </div>
-            <div style={{ display: 'flex', height: '28px', border: '1px solid var(--rule-strong)' }}>
+            <div style={{ display: 'flex', height: '30px', border: '1px solid var(--rule-strong)' }}>
               <div style={{ width: '30.3%', background: 'var(--sage-soft)', borderInlineEnd: '2px solid var(--sand)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px', fontWeight: 700 }}>
                 <Bdi>f·N₀ (30.3%)</Bdi>
               </div>
@@ -64,30 +64,25 @@ export function Slide23TwoTempo({ cue, resetToken }: SlideProps) {
             </div>
           </div>
 
-          <div style={{ border: '1px solid var(--rule-quiet)', background: 'var(--bg)', padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          <div style={{ border: '1px solid var(--rule-quiet)', background: 'var(--bg)', padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: '10px', flex: 1, justifyContent: 'center' }}>
             <MathBlock tex={String.raw`\frac{dN_f}{dt} = -k_f N_f,\qquad \frac{dN_s}{dt} = -k_s N_s\quad (k_f > k_s > 0)`} display />
-            <div style={{ opacity: cue >= 1 ? 1 : 0.3 }}>
-              <MathBlock tex={String.raw`N_f(t) = f N_0 e^{-k_f t},\qquad N_s(t) = (1-f)N_0 e^{-k_s t}`} display />
-            </div>
-            <div style={{ opacity: cue >= 1 ? 1 : 0.3 }}>
-              <MathBlock tex={String.raw`N(t) = N_0\bigl[f e^{-k_f t} + (1-f) e^{-k_s t}\bigr] = N_0 R(t)`} display />
-            </div>
+            <MathBlock tex={String.raw`N_f(t) = f N_0 e^{-k_f t},\qquad N_s(t) = (1-f)N_0 e^{-k_s t}`} display />
+            <MathBlock tex={String.raw`N(t) = N_0\bigl[f e^{-k_f t} + (1-f) e^{-k_s t}\bigr] = N_0 R(t)`} display />
             <div style={{ fontSize: '17px', color: 'var(--ink-2)' }}>
               نیمه‌عمر هر مؤلفه جداگانه برای نرخ‌های یونی: <Bdi>1.39 h</Bdi> (سریع) و <Bdi>9.90 h</Bdi> (آهسته) — نه نیمه‌عمر کل مخلوط.
             </div>
           </div>
 
-          {/* F05 branch: M = mQ with unknown m */}
+          {/* Misrepair branch: M = mQ with unknown m */}
           <div
             style={{
-              border: `1px solid ${cue >= 3 ? 'var(--error)' : 'var(--rule-quiet)'}`,
+              border: '1px solid var(--error)',
               background: 'var(--surface)',
               padding: '14px 18px',
-              opacity: cue >= 3 ? 1 : 0.35,
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <strong style={{ fontSize: '19px', color: 'var(--error)' }}>شاخه فرعی ترمیم اشتباه (<Bdi>F05</Bdi>)</strong>
+              <strong style={{ fontSize: '19px', color: 'var(--error)' }}>شاخه فرعی ترمیم اشتباه (<Bdi>M = mQ</Bdi>)</strong>
               <span style={{ fontSize: '17px', color: 'var(--error)' }}><Bdi>m</Bdi>: مقدار معتبر در دسترس نیست</span>
             </div>
             <div style={{ marginTop: '6px' }}>
@@ -100,10 +95,20 @@ export function Slide23TwoTempo({ cue, resetToken }: SlideProps) {
         </div>
 
         {/* Left: Recorded Fe 1 Gy time-course SVG with snapped time ruler */}
-        <div style={{ border: '1px solid var(--rule-strong)', background: 'var(--bg)', padding: '18px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <div
+          className="anim-stagger-2"
+          style={{
+            border: '1px solid var(--rule-strong)',
+            background: 'var(--bg)',
+            padding: '18px',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+          }}
+        >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
             <span style={{ fontSize: '20px', fontWeight: 700, color: 'var(--sand)' }}>
-              داده ثبت‌شده <Bdi>E03: Fe 1 Gy</Bdi> (۰ تا ۴۸ ساعت)
+              منحنی زمانی <Bdi>Fe 1 Gy</Bdi> (۰ تا ۴۸ ساعت)
             </span>
             <div style={{ display: 'flex', gap: '6px' }}>
               {presetTimes.map((t) => (
@@ -124,52 +129,53 @@ export function Slide23TwoTempo({ cue, resetToken }: SlideProps) {
             <line x1="85" y1="280" x2="715" y2="280" stroke="var(--rule-strong)" strokeWidth="1.5" />
             <line x1="85" y1="35" x2="85" y2="280" stroke="var(--rule-strong)" strokeWidth="1.5" />
 
-            {/* Ghost N0 horizontal line */}
             <line x1="85" y1={n0Y} x2="715" y2={n0Y} stroke="var(--rule-quiet)" strokeWidth="1.5" strokeDasharray="5 5" />
-            <text x="108" y={n0Y - 8} fill="var(--ink-2)" fontSize="15" textAnchor="start">N₀ = 96.17</text>
+            <SvgTextLtr x="108" y={n0Y - 8} fill="var(--ink-2)" fontSize="15" textAnchor="start">
+              N₀ = 96.17
+            </SvgTextLtr>
 
             {[0, 12, 24, 36, 48].map((t) => (
               <g key={t}>
                 <line x1={mapX(t)} y1="280" x2={mapX(t)} y2="286" stroke="var(--ink-2)" />
-                <text x={mapX(t)} y="306" fill="var(--ink-2)" fontSize="16" textAnchor="middle">{t}h</text>
+                <SvgTextLtr x={mapX(t)} y="306" fill="var(--ink-2)" fontSize="16" textAnchor="middle">{t}h</SvgTextLtr>
               </g>
             ))}
             {[0, 25, 50, 75, 100].map((v) => (
               <g key={v}>
                 <line x1="79" y1={mapY(v)} x2="715" y2={mapY(v)} stroke="var(--chart-grid)" />
-                <text x="72" y={mapY(v) + 5} fill="var(--ink-2)" fontSize="15" textAnchor="end">{v}</text>
+                <SvgTextLtr x="72" y={mapY(v) + 5} fill="var(--ink-2)" fontSize="15" textAnchor="end">{v}</SvgTextLtr>
               </g>
             ))}
 
-            {/* Curves from CSV */}
             <path d={pathFast} fill="none" stroke="var(--sage)" strokeWidth="2.5" strokeDasharray="7 5" />
             <path d={pathSlow} fill="none" stroke="var(--sand)" strokeWidth="2.5" strokeDasharray="3 4" />
-            <path d={pathTotal} fill="none" stroke="var(--ink)" strokeWidth="3.2" />
+            <path d={pathTotal} fill="none" stroke="var(--ink)" strokeWidth="3.2" pathLength={100} className="anim-draw" />
 
-            {/* Snapped time ruler & Q = N0 - N bracket */}
             <line x1={selX} y1="40" x2={selX} y2="280" stroke="var(--sand)" strokeWidth="1.5" strokeDasharray="4 4" />
             <line x1={selX + 10} y1={n0Y} x2={selX + 10} y2={selY} stroke="var(--error)" strokeWidth="2.5" />
             <circle cx={selX} cy={selY} r="6.5" fill="var(--ink)" stroke="var(--sand)" strokeWidth="2" />
-            <text x={Math.min(selX + 18, 560)} y={(n0Y + selY) / 2} fill="var(--error)" fontSize="16" fontWeight="700">
+            <SvgTextLtr x={Math.min(selX + 18, 560)} y={(n0Y + selY) / 2} fill="var(--error)" fontSize="16" fontWeight="700" textAnchor="start">
               Q = {activeRow.q_removed_dsb_per_cell.toFixed(2)}
-            </text>
+            </SvgTextLtr>
 
-            {/* Legend */}
             <g transform="translate(500, 56)">
               <line x1="0" y1="0" x2="26" y2="0" stroke="var(--ink)" strokeWidth="3" />
-              <text x="34" y="5" fill="var(--ink)" fontSize="16">N(t) کل</text>
+              <SvgTextFa x="34" y="5" fill="var(--ink)" fontSize="16" textAnchor="end">N(t) کل</SvgTextFa>
               <line x1="0" y1="24" x2="26" y2="24" stroke="var(--sage)" strokeWidth="2.5" strokeDasharray="6 4" />
-              <text x="34" y="29" fill="var(--sage)" fontSize="16">N_f سریع</text>
+              <SvgTextFa x="34" y="29" fill="var(--sage)" fontSize="16" textAnchor="end">
+                N<tspan dy="3" fontSize="12">f</tspan><tspan dy="-3"> سریع</tspan>
+              </SvgTextFa>
               <line x1="0" y1="48" x2="26" y2="48" stroke="var(--sand)" strokeWidth="2.5" strokeDasharray="3 4" />
-              <text x="34" y="53" fill="var(--sand)" fontSize="16">N_s آهسته</text>
+              <SvgTextFa x="34" y="53" fill="var(--sand)" fontSize="16" textAnchor="end">
+                N<tspan dy="3" fontSize="12">s</tspan><tspan dy="-3"> آهسته</tspan>
+              </SvgTextFa>
             </g>
           </svg>
 
-          {/* Snapped CSV readout */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid var(--rule-quiet)', paddingTop: '10px', fontSize: '18px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid var(--rule-quiet)', paddingTop: '10px', fontSize: '18px', flexWrap: 'wrap', gap: '8px' }}>
             <span>ردیف ثبت‌شده <Bdi>t = {activeRow.time_h} h</Bdi>:</span>
             <Bdi className="num-tabular">
-              N = {activeRow.n_remaining_dsb_per_cell.toFixed(2)} | N_f = {activeRow.n_fast_dsb_per_cell.toFixed(2)} | N_s = {activeRow.n_slow_dsb_per_cell.toFixed(2)} | Q = {activeRow.q_removed_dsb_per_cell.toFixed(2)}
+              N = {activeRow.n_remaining_dsb_per_cell.toFixed(2)} | N<sub>f</sub> = {activeRow.n_fast_dsb_per_cell.toFixed(2)} | N<sub>s</sub> = {activeRow.n_slow_dsb_per_cell.toFixed(2)} | Q = {activeRow.q_removed_dsb_per_cell.toFixed(2)}
             </Bdi>
           </div>
         </div>

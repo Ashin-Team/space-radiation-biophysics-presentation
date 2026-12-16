@@ -12,6 +12,7 @@ export interface ThreeSceneContext {
 
 export interface ThreeSceneController {
   updateCue: (cue: number) => void;
+  updateTheme?: (theme: 'dark' | 'light') => void;
   renderFrame: (elapsedSec: number) => void;
   dispose: () => void;
 }
@@ -19,6 +20,7 @@ export interface ThreeSceneController {
 interface ThreeStageProps {
   cue: number;
   reducedMotion: boolean;
+  theme?: 'dark' | 'light';
   setupScene: (ctx: ThreeSceneContext) => ThreeSceneController;
   fallback: ReactNode;
   ariaLabel: string;
@@ -39,6 +41,7 @@ function isWebGlDisabledByQuery(): boolean {
 export function ThreeStage({
   cue,
   reducedMotion,
+  theme = 'dark',
   setupScene,
   fallback,
   ariaLabel,
@@ -46,6 +49,7 @@ export function ThreeStage({
 }: ThreeStageProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const controllerRef = useRef<ThreeSceneController | null>(null);
+  const startTimeRef = useRef<number>(0);
   const [webglReady, setWebglReady] = useState(false);
   const [webglFailed, setWebglFailed] = useState(() => isWebGlDisabledByQuery());
 
@@ -96,12 +100,14 @@ export function ThreeStage({
 
     const controller = setupScene({ scene, camera, renderer, width, height });
     controllerRef.current = controller;
+    startTimeRef.current = performance.now();
     controller.updateCue(cue);
+    controller.updateTheme?.(theme);
     controller.renderFrame(0);
     setWebglReady(true);
 
     let rafId = 0;
-    const startTime = performance.now();
+    const startTime = startTimeRef.current;
 
     const loop = (now: number) => {
       if (document.hidden || reducedMotion) {
@@ -153,9 +159,18 @@ export function ThreeStage({
   useEffect(() => {
     if (controllerRef.current) {
       controllerRef.current.updateCue(cue);
-      controllerRef.current.renderFrame(0);
+      const elapsedSec = startTimeRef.current ? (performance.now() - startTimeRef.current) * 0.001 : 0;
+      controllerRef.current.renderFrame(elapsedSec);
     }
   }, [cue]);
+
+  useEffect(() => {
+    if (controllerRef.current) {
+      controllerRef.current.updateTheme?.(theme);
+      const elapsedSec = startTimeRef.current ? (performance.now() - startTimeRef.current) * 0.001 : 0;
+      controllerRef.current.renderFrame(elapsedSec);
+    }
+  }, [theme]);
 
   return (
     <div

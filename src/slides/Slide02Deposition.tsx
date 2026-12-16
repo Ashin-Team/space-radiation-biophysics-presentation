@@ -1,15 +1,14 @@
+import { Bdi } from '../components/Bdi';
 import { EpistemicTag } from '../components/EpistemicTag';
+import { SvgLtr, SvgTextFa } from '../components/SvgText';
 import type { SlideProps } from './types';
 
-export function Slide02Deposition({ cue }: SlideProps) {
-  const showZoom = cue >= 1;
-  const showBreak = cue >= 2;
-
+export function Slide02Deposition(_props: SlideProps) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', justifyContent: 'space-between' }}>
-      <div className="slide-header">
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', justifyContent: 'space-between', gap: '12px' }}>
+      <div className="slide-header anim-enter" style={{ marginBottom: '6px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <EpistemicTag kind="educational-schematic" detail="بخش ۱.۱ گزارش — برهم‌کنش تابش با ماده" />
+          <EpistemicTag kind="educational-schematic" detail="برهم‌کنش تابش یون‌ساز با ماده" />
         </div>
         <h1 className="slide-title">تابش یون‌ساز چگونه به ماده آسیب می‌زند؟</h1>
         <p className="slide-subtitle">
@@ -18,20 +17,20 @@ export function Slide02Deposition({ cue }: SlideProps) {
       </div>
 
       {/* Lower two-thirds horizontal cross-section */}
-      <div style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center' }}>
-        <svg viewBox="0 0 1740 620" width="100%" height="100%" role="img" aria-label="مقطع ماده و مقایسه تابش الکترومغناطیسی و ذره‌ای">
+      <div className="anim-stagger-2" style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center' }}>
+        <svg viewBox="0 0 1740 600" width="100%" height="100%" role="img" aria-label="مقطع ماده و مقایسه تابش الکترومغناطیسی و ذره‌ای">
           {/* Material slab */}
-          <rect x="60" y="130" width="1620" height="430" fill="var(--surface)" stroke="var(--rule-strong)" strokeWidth="1.5" />
-          <text x="1645" y="168" fill="var(--ink-2)" fontSize="22" textAnchor="end">
+          <rect x="60" y="96" width="1620" height="456" fill="var(--surface)" stroke="var(--rule-strong)" strokeWidth="1.5" />
+          <SvgTextFa x="1645" y="138" fill="var(--ink-2)" fontSize="22" textAnchor="start">
             بستر ماده و مولکول‌های سلولی (شماتیک؛ هم‌مقیاس نیست)
-          </text>
+          </SvgTextFa>
 
-          {/* Sparse array of neutral atoms (electron-cloud outlines, NOT planetary orbits) */}
+          {/* Sparse array of neutral atoms */}
           {[
-            [360, 270], [560, 240], [770, 290], [990, 235], [1220, 275], [1460, 250],
-            [420, 440], [640, 460], [880, 425], [1120, 455], [1360, 420],
+            [360, 250], [560, 222], [770, 270], [990, 215], [1220, 255], [1460, 230],
+            [420, 420], [640, 440], [880, 405], [1120, 435], [1360, 400],
           ].map(([cx, cy], idx) => (
-            <g key={idx} opacity={idx === 2 ? 1 : 0.55}>
+            <g key={idx} opacity={idx === 2 ? 1 : 0.65}>
               <circle cx={cx} cy={cy} r="36" fill="var(--sage-soft)" stroke="var(--sage)" strokeWidth="1.2" strokeDasharray="4 4" />
               <circle cx={cx} cy={cy} r="7" fill="var(--ink-2)" />
             </g>
@@ -40,61 +39,78 @@ export function Slide02Deposition({ cue }: SlideProps) {
           {/* Electromagnetic wave incoming path (upper band) */}
           <g>
             <path
-              d="M 110 215 Q 150 185, 190 215 T 270 215 T 350 215 T 430 215 T 510 215 T 590 215"
+              d="M 110 195 Q 150 165, 190 195 T 270 195 T 350 195 T 430 195 T 510 195 T 590 195"
               fill="none"
               stroke="var(--sage)"
-              strokeWidth="3"
+              strokeWidth="3.2"
+              pathLength={100}
+              className="anim-draw"
             />
-            <polygon points="602,215 584,206 584,224" fill="var(--sage)" />
-            <text x="120" y="176" fill="var(--sage)" fontSize="25" fontWeight="700" textAnchor="start">
+            <polygon points="604,195 586,186 586,204" fill="var(--sage)" />
+            <SvgTextFa x="115" y="152" fill="var(--sage)" fontSize="24" fontWeight="700" textAnchor="end">
               تابش الکترومغناطیسی (مانند ایکس و گاما)
-            </text>
+            </SvgTextFa>
           </g>
 
           {/* Charged particle continuous track (middle band) */}
           <g>
-            <line x1="110" y1="355" x2="1520" y2="310" stroke="var(--sand)" strokeWidth="3.5" />
-            <polygon points="1540,309 1516,300 1517,319" fill="var(--sand)" />
-            <text x="120" y="398" fill="var(--sand)" fontSize="25" fontWeight="700" textAnchor="start">
+            <line
+              x1="110"
+              y1="335"
+              x2="1520"
+              y2="290"
+              stroke="var(--sand)"
+              strokeWidth="3.5"
+              pathLength={100}
+              className="anim-draw"
+            />
+            <polygon points="1540,289 1516,280 1517,299" fill="var(--sand)" />
+            <SvgTextFa x="115" y="382" fill="var(--sand)" fontSize="24" fontWeight="700" textAnchor="end">
               تابش ذره‌ای باردار (پروتون، الکترون، هسته‌های سنگین)
-            </text>
+            </SvgTextFa>
           </g>
 
-          {/* Ionization focus point at atom [770, 290] */}
-          <g opacity={showZoom ? 1 : 0.35}>
-            <circle cx="770" cy="290" r="64" fill="none" stroke="var(--sand)" strokeWidth="2.5" />
-            {/* Ejected electron leaving bound cloud */}
-            <path d="M 795 272 Q 845 230, 888 192" fill="none" stroke="var(--error)" strokeWidth="2.5" strokeDasharray="6 4" />
-            <circle cx="892" cy="188" r="8" fill="var(--error)" />
-            <text x="770" y="210" fill="var(--ink)" fontSize="23" fontWeight="700" textAnchor="middle">
+          {/* Ionization focus point at atom [770, 270] */}
+          <g>
+            <circle cx="770" cy="270" r="64" fill="none" stroke="var(--sand)" strokeWidth="2.5" className="anim-pulse" />
+            <path
+              d="M 795 252 Q 845 210, 888 172"
+              fill="none"
+              stroke="var(--error)"
+              strokeWidth="2.8"
+              strokeDasharray="6 4"
+              pathLength={100}
+              className="anim-draw"
+            />
+            <circle cx="892" cy="168" r="8" fill="var(--error)" className="anim-pulse" />
+            <SvgTextFa x="770" y="190" fill="var(--ink)" fontSize="23" fontWeight="700" textAnchor="middle">
               انتقال انرژی ← یونش
-            </text>
-            <text x="915" y="194" fill="var(--error)" fontSize="22" fontWeight="600" textAnchor="start">
+            </SvgTextFa>
+            <SvgTextFa x="915" y="174" fill="var(--error)" fontSize="22" fontWeight="600" textAnchor="end">
               الکترون جداشده
-            </text>
+            </SvgTextFa>
           </g>
 
-          {/* Cue 2: Chemical bond change & DNA target implication */}
-          <g opacity={showBreak ? 1 : 0.15}>
-            <rect x="1060" y="340" width="540" height="175" fill="var(--bg)" stroke="var(--sand)" strokeWidth="1.5" />
-            {/* Simple molecular bond schematic breaking */}
-            <circle cx="1140" cy="415" r="22" fill="var(--surface)" stroke="var(--ink)" strokeWidth="2" />
-            <circle cx="1245" cy="415" r="22" fill="var(--surface)" stroke="var(--ink)" strokeWidth="2" />
-            <line x1="1164" y1="415" x2="1188" y2="415" stroke="var(--ink)" strokeWidth="3" />
-            <line x1="1200" y1="415" x2="1221" y2="415" stroke="var(--ink)" strokeWidth="3" />
-            <line x1="1194" y1="392" x2="1194" y2="438" stroke="var(--error)" strokeWidth="3" strokeDasharray="4 4" />
-            <text x="1300" y="405" fill="var(--ink)" fontSize="24" fontWeight="700" textAnchor="start">
-              تغییر آرایش و گسست پیوند
-            </text>
-            <text x="1300" y="445" fill="var(--sand)" fontSize="21" textAnchor="start">
-              DNA هدف حساس اطلاعات ژنتیکی است
-            </text>
+          {/* Chemical bond change & DNA target implication */}
+          <g>
+            <rect x="990" y="340" width="630" height="175" fill="var(--bg)" stroke="var(--sand)" strokeWidth="1.6" />
+            <circle cx="1065" cy="422" r="22" fill="var(--surface)" stroke="var(--ink)" strokeWidth="2" />
+            <circle cx="1170" cy="422" r="22" fill="var(--surface)" stroke="var(--ink)" strokeWidth="2" />
+            <line x1="1089" y1="422" x2="1112" y2="422" stroke="var(--ink)" strokeWidth="3" />
+            <line x1="1125" y1="422" x2="1146" y2="422" stroke="var(--ink)" strokeWidth="3" />
+            <line x1="1118" y1="396" x2="1118" y2="448" stroke="var(--error)" strokeWidth="3" strokeDasharray="4 4" className="anim-pulse" />
+            <SvgTextFa x="1595" y="405" fill="var(--ink)" fontSize="23" fontWeight="700" textAnchor="start">
+              تغییر آرایش و گسست پیوند شیمیایی
+            </SvgTextFa>
+            <SvgTextFa x="1595" y="448" fill="var(--sand)" fontSize="20" textAnchor="start">
+              مولکول <SvgLtr>DNA</SvgLtr> هدف حساس اطلاعات ژنتیکی است
+            </SvgTextFa>
           </g>
         </svg>
       </div>
 
-      <div className="caveat-line">
-        همه تابش‌ها یون‌ساز نیستند؛ در تابش یون‌ساز، کفایت انرژی برای جدا کردن الکترون منشأ تغییر شیمیایی در مولکول‌های زیستی است.
+      <div className="caveat-line anim-stagger-3">
+        همه تابش‌ها یون‌ساز نیستند؛ در تابش یون‌ساز، کفایت انرژی برای جدا کردن الکترون (<Bdi>Ionization</Bdi>) منشأ تغییر شیمیایی در مولکول‌های زیستی است.
       </div>
     </div>
   );

@@ -1,23 +1,54 @@
+import { useEffect, useState } from 'react';
 import { Bdi } from '../components/Bdi';
 import { EvidencePlate, type RoiBox } from '../components/EvidencePlate';
 import type { SlideProps } from './types';
 
-export function Slide18ExperimentMatrix({ cue }: SlideProps) {
-  let roi: RoiBox | null = null;
-  if (cue === 1) {
-    roi = { leftPct: 16, topPct: 48, widthPct: 19, heightPct: 45, labelFa: 'IMR-90: 0.5 Si کمتر از 0.5 γ', zoomScale: 1.65 };
-  } else if (cue === 2) {
-    roi = { leftPct: 64, topPct: 40, widthPct: 24, heightPct: 54, labelFa: 'HDF: پاسخ بالای Fe و H و کنترل غیرصفر', zoomScale: 1.55 };
-  }
+type RoiKey = 'full' | 'siLow' | 'hdfHigh';
+
+const ROIS: Record<RoiKey, { label: string; roi: RoiBox | null }> = {
+  full: { label: 'نمای کامل', roi: null },
+  siLow: {
+    label: 'استثنای Si در ۰٫۵ Gy',
+    roi: { leftPct: 16, topPct: 48, widthPct: 19, heightPct: 45, labelFa: 'IMR-90: 0.5 Si کمتر از 0.5 γ', zoomScale: 1.65 },
+  },
+  hdfHigh: {
+    label: 'پاسخ بالای H و Fe در HDF',
+    roi: { leftPct: 64, topPct: 40, widthPct: 24, heightPct: 54, labelFa: 'HDF: پاسخ بالای Fe و H و کنترل غیرصفر', zoomScale: 1.55 },
+  },
+};
+
+export function Slide18ExperimentMatrix({ resetToken }: SlideProps) {
+  const [roiKey, setRoiKey] = useState<RoiKey>('full');
+
+  useEffect(() => {
+    setRoiKey('full');
+  }, [resetToken]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', justifyContent: 'space-between', gap: '12px' }}>
-      <div className="slide-header" style={{ marginBottom: '2px' }}>
-        <h1 className="slide-title"><Bdi>Pitcher</Bdi>: از پرتودهی تا اندازه‌گیری روز چهاردهم</h1>
+      <div className="slide-header anim-enter" style={{ marginBottom: '2px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
+          <h1 className="slide-title"><Bdi>Pitcher</Bdi>: از پرتودهی تا اندازه‌گیری روز چهاردهم</h1>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            {(Object.keys(ROIS) as RoiKey[]).map((k) => (
+              <button
+                key={k}
+                type="button"
+                className="stage-action-btn"
+                aria-pressed={roiKey === k}
+                onClick={() => setRoiKey(k)}
+                style={{ fontSize: '17px', padding: '6px 12px' }}
+              >
+                {ROIS[k].label}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
-      {/* Upper band: Compact Experimental Design Matrix */}
+      {/* Compact Experimental Design Matrix */}
       <div
+        className="slide-grid-3col anim-stagger-1"
         style={{
           display: 'grid',
           gridTemplateColumns: '1fr 1.2fr 1fr 1fr',
@@ -27,7 +58,6 @@ export function Slide18ExperimentMatrix({ cue }: SlideProps) {
           padding: '12px 18px',
           fontSize: '19px',
         }}
-        className="slide-grid-3col"
       >
         <div>
           <div style={{ color: 'var(--sand)', fontWeight: 700 }}>دو رده فیبروبلاست</div>
@@ -47,7 +77,7 @@ export function Slide18ExperimentMatrix({ cue }: SlideProps) {
         </div>
       </div>
 
-      {/* Lower plate: Unmodified Pitcher Fig 1f and 1g */}
+      {/* Unmodified Pitcher Fig 1f and 1g */}
       <div
         style={{
           flex: 1,
@@ -63,17 +93,18 @@ export function Slide18ExperimentMatrix({ cue }: SlideProps) {
           assetPath="assets/papers/fig05_pitcher_2025_fig1fg_sagal.png"
           altFa="پنل‌های f و g شکل ۱ مقاله Pitcher: درصد سلول‌های SA-beta-Gal مثبت در IMR-90 و HDF در روز ۱۴"
           epistemicKind="empirical"
-          sourceLabelFa="شکل ۵ گزارش (صفحه ۸) — Pitcher et al., 2025 شکل‌های 1f و 1g (CC BY-NC-ND 4.0)"
-          roi={roi}
+          sourceLabelFa="Pitcher et al., 2025 شکل‌های 1f و 1g — داده‌های روز ۱۴ (CC BY-NC-ND 4.0)"
+          roi={ROIS[roiKey].roi}
           captionFa="مخرج: همه هسته‌های شمارش‌شده (Hoechst)؛ داده‌های ورودی مدل از روی میله‌ها به‌صورت تقریبی خوانده شده‌اند."
+          className="anim-stagger-2"
         />
 
-        <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '12px' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '20px', lineHeight: 1.55 }}>
-            <div style={{ borderInlineStart: `3px solid ${cue === 1 ? 'var(--sand)' : 'var(--rule-quiet)'}`, paddingInlineStart: '14px' }}>
+        <div className="anim-stagger-3" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '12px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', fontSize: '20px', lineHeight: 1.55 }}>
+            <div style={{ borderInlineStart: '3px solid var(--sand)', paddingInlineStart: '14px' }}>
               <strong style={{ color: 'var(--sand)' }}>استثنای <Bdi>Si</Bdi> در دوز <Bdi>0.5 Gy</Bdi>:</strong> در هر دو رده سلولی، پاسخ مثبت سیلیکون در <Bdi>0.5 Gy</Bdi> از گاما کمتر است (برخلاف این تصور ساده که هر یونی همیشه بالاتر است).
             </div>
-            <div style={{ borderInlineStart: `3px solid ${cue === 2 ? 'var(--sand)' : 'var(--rule-quiet)'}`, paddingInlineStart: '14px' }}>
+            <div style={{ borderInlineStart: '3px solid var(--sage)', paddingInlineStart: '14px' }}>
               <strong style={{ color: 'var(--sage)' }}>پاسخ <Bdi>H</Bdi> و <Bdi>Fe</Bdi> و کنترل غیرصفر:</strong> در <Bdi>HDF</Bdi> خط پایه <Bdi>Mock ≈ 19%</Bdi> و <Bdi>Fe 0.5 Gy ≈ 62.5%</Bdi> بسیار برجسته است.
             </div>
             <div style={{ fontSize: '18px', color: 'var(--ink-2)' }}>

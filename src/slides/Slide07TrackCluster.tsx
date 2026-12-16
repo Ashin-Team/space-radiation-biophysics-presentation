@@ -1,7 +1,8 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import * as THREE from 'three';
 import { Bdi } from '../components/Bdi';
 import { EpistemicTag } from '../components/EpistemicTag';
+import { SvgTextFa, SvgTextLtr } from '../components/SvgText';
 import { ThreeStage, type ThreeSceneContext } from '../components/ThreeStage';
 import type { SlideProps } from './types';
 
@@ -20,41 +21,38 @@ const DENSE_MARKS: Array<[number, number, number]> = [
   [2.68, 0.04, 0.02], [2.76, -0.04, 0.04], [2.84, 0.02, -0.03], [2.92, -0.03, 0.01], [3.00, 0.01, -0.02],
 ];
 
-function TrackClusterFallback({ cue }: { cue: number }) {
+function TrackClusterFallback() {
   return (
-    <svg viewBox="0 0 1120 520" width="100%" height="100%" role="img" aria-label="مقایسه رسوب پراکنده و متراکم در دو حجم هم‌اندازه">
+    <svg viewBox="0 0 1120 480" width="100%" height="100%" role="img" aria-label="مقایسه رسوب پراکنده و متراکم در دو حجم هم‌اندازه">
       {/* Left volume: sparse */}
-      <rect x="60" y="70" width="440" height="320" fill="var(--surface)" stroke="var(--sage)" strokeWidth="2" />
-      <text x="280" y="48" fill="var(--sage)" fontSize="24" fontWeight="700" textAnchor="middle">
-        رسوب پراکنده‌تر (۲۰ علامت نمونه)
-      </text>
-      <line x1="60" y1="230" x2="500" y2="230" stroke="var(--ink-2)" strokeWidth="3" />
+      <rect x="60" y="74" width="440" height="330" fill="var(--surface)" stroke="var(--sage)" strokeWidth="2" />
+      <line x1="60" y1="239" x2="500" y2="239" stroke="var(--ink-2)" strokeWidth="3" />
       {SPARSE_MARKS.map(([x, y], idx) => (
-        <circle key={idx} cx={280 + (x + 2.0) * 180} cy={230 + y * 140} r="6" fill="var(--sage)" />
+        <circle key={idx} cx={280 + (x + 2.0) * 180} cy={239 + y * 140} r="6.5" fill="var(--sage)" />
       ))}
 
       {/* Right volume: concentrated */}
-      <rect x="620" y="70" width="440" height="320" fill="var(--surface)" stroke="var(--sand)" strokeWidth="2" />
-      <text x="840" y="48" fill="var(--sand)" fontSize="24" fontWeight="700" textAnchor="middle">
-        رسوب متراکم‌تر (۲۰ علامت نمونه)
-      </text>
-      <line x1="620" y1="230" x2="1060" y2="230" stroke="var(--ink-2)" strokeWidth="3" />
+      <rect x="620" y="74" width="440" height="330" fill="var(--surface)" stroke="var(--sand)" strokeWidth="2" />
+      <line x1="620" y1="239" x2="1060" y2="239" stroke="var(--ink-2)" strokeWidth="3" />
       {DENSE_MARKS.map(([x, y], idx) => (
-        <circle key={idx} cx={660 + (x - 1.2) * 190} cy={230 + y * 160} r="6" fill="var(--sand)" />
+        <circle key={idx} cx={660 + (x - 1.2) * 190} cy={239 + y * 160} r="6.5" fill="var(--sand)" />
       ))}
-      {cue >= 2 ? (
-        <rect x="745" y="188" width="160" height="84" fill="none" stroke="var(--error)" strokeWidth="2.5" strokeDasharray="5 3" />
-      ) : null}
+      <rect x="745" y="197" width="160" height="84" fill="none" stroke="var(--error)" strokeWidth="2.5" strokeDasharray="5 3" className="anim-pulse" />
     </svg>
   );
 }
 
-export function Slide07TrackCluster({ cue, reducedMotion }: SlideProps) {
+export function Slide07TrackCluster({ reducedMotion, theme }: SlideProps) {
+  const [viewMode, setViewMode] = useState<'side' | 'top'>('side');
+
   const setupScene = useCallback((ctx: ThreeSceneContext) => {
     const { scene, camera, renderer } = ctx;
     const disposables: Array<{ dispose: () => void }> = [];
 
     scene.add(new THREE.AmbientLight(0xf2f0e9, 0.95));
+
+    const worldGroup = new THREE.Group();
+    scene.add(worldGroup);
 
     const boxGeo = new THREE.BoxGeometry(2.1, 1.8, 1.6);
     const edgesGeo = new THREE.EdgesGeometry(boxGeo);
@@ -65,7 +63,7 @@ export function Slide07TrackCluster({ cue, reducedMotion }: SlideProps) {
     leftBox.position.set(-2.0, 0, 0);
     const rightBox = new THREE.LineSegments(edgesGeo, edgeSand);
     rightBox.position.set(2.0, 0, 0);
-    scene.add(leftBox, rightBox);
+    worldGroup.add(leftBox, rightBox);
     disposables.push(boxGeo, edgesGeo, edgeSage, edgeSand);
 
     // Intersecting schematic DNA axis across both volumes
@@ -77,44 +75,63 @@ export function Slide07TrackCluster({ cue, reducedMotion }: SlideProps) {
     const dnaRight = new THREE.Mesh(dnaGeo, dnaMat);
     dnaRight.rotation.z = Math.PI / 2;
     dnaRight.position.set(2.0, 0, 0);
-    scene.add(dnaLeft, dnaRight);
+    worldGroup.add(dnaLeft, dnaRight);
     disposables.push(dnaGeo, dnaMat);
 
     // Equal 20 marks in each equal volume
-    const dotGeo = new THREE.SphereGeometry(0.055, 10, 10);
+    const dotGeo = new THREE.SphereGeometry(0.058, 10, 10);
     const matSage = new THREE.MeshBasicMaterial({ color: 0x9dae9a });
     const matSand = new THREE.MeshBasicMaterial({ color: 0xd1b483 });
     disposables.push(dotGeo, matSage, matSand);
 
-    SPARSE_MARKS.forEach(([x, y, z]) => {
+    const dotMeshes: Array<{ mesh: THREE.Mesh; base: [number, number, number]; phase: number }> = [];
+    SPARSE_MARKS.forEach(([x, y, z], idx) => {
       const m = new THREE.Mesh(dotGeo, matSage);
       m.position.set(x, y, z);
-      scene.add(m);
+      worldGroup.add(m);
+      dotMeshes.push({ mesh: m, base: [x, y, z], phase: idx * 0.45 });
     });
-    DENSE_MARKS.forEach(([x, y, z]) => {
+    DENSE_MARKS.forEach(([x, y, z], idx) => {
       const m = new THREE.Mesh(dotGeo, matSand);
       m.position.set(x, y, z);
-      scene.add(m);
+      worldGroup.add(m);
+      dotMeshes.push({ mesh: m, base: [x, y, z], phase: idx * 0.45 + 1.2 });
     });
 
-    camera.position.set(0, 0.6, 6.8);
-    const targetPos = new THREE.Vector3(0, 0.6, 6.8);
-    let currentCue = 0;
+    camera.position.set(0, 0.55, 7.8);
+    const targetPos = new THREE.Vector3(0, 0.55, 7.8);
 
     return {
       updateCue: (c: number) => {
-        currentCue = c;
-        if (c === 0) {
-          targetPos.set(0, 0.6, 6.8);
-        } else if (c === 1) {
-          targetPos.set(0, 5.2, 2.8);
+        if (c === 1) {
+          targetPos.set(0, 5.6, 2.7);
         } else {
-          targetPos.set(1.8, 0.9, 4.4);
+          targetPos.set(0, 0.55, 7.8);
         }
       },
-      renderFrame: () => {
-        camera.position.lerp(targetPos, 0.22);
-        camera.lookAt(currentCue >= 2 ? 1.8 : 0, 0, 0);
+      updateTheme: (mode: 'dark' | 'light') => {
+        if (mode === 'light') {
+          edgeSage.color.setHex(0x4b6650);
+          edgeSand.color.setHex(0x8d652b);
+          matSage.color.setHex(0x4b6650);
+          matSand.color.setHex(0x8d652b);
+          dnaMat.color.setHex(0x282c27);
+        } else {
+          edgeSage.color.setHex(0x9dae9a);
+          edgeSand.color.setHex(0xd1b483);
+          matSage.color.setHex(0x9dae9a);
+          matSand.color.setHex(0xd1b483);
+          dnaMat.color.setHex(0xf2f0e9);
+        }
+      },
+      renderFrame: (elapsed: number) => {
+        const swayX = Math.sin(elapsed * 0.45) * 0.16;
+        camera.position.lerp(targetPos, 0.15);
+        camera.lookAt(swayX * 0.3, 0, 0);
+        worldGroup.rotation.y = Math.sin(elapsed * 0.35) * 0.08;
+        for (const item of dotMeshes) {
+          item.mesh.position.y = item.base[1] + Math.sin(elapsed * 1.6 + item.phase) * 0.015;
+        }
         renderer.render(scene, camera);
       },
       dispose: () => disposables.forEach((d) => d.dispose()),
@@ -122,9 +139,31 @@ export function Slide07TrackCluster({ cue, reducedMotion }: SlideProps) {
   }, []);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', justifyContent: 'space-between' }}>
-      <div className="slide-header">
-        <EpistemicTag kind="educational-schematic" detail="بخش ۱.۳ و جدول ۱ گزارش — توزیع مکانی آسیب در دو حجم برابر" />
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', justifyContent: 'space-between', gap: '12px' }}>
+      <div className="slide-header anim-enter" style={{ marginBottom: '4px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
+          <EpistemicTag kind="educational-schematic" detail="توزیع مکانی آسیب در دو حجم برابر" />
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <button
+              type="button"
+              className="stage-action-btn"
+              aria-pressed={viewMode === 'side'}
+              onClick={() => setViewMode('side')}
+              style={{ fontSize: '18px', padding: '6px 14px' }}
+            >
+              نمای جانبی دو حجم
+            </button>
+            <button
+              type="button"
+              className="stage-action-btn"
+              aria-pressed={viewMode === 'top'}
+              onClick={() => setViewMode('top')}
+              style={{ fontSize: '18px', padding: '6px 14px' }}
+            >
+              مقطع عرضی بالا
+            </button>
+          </div>
+        </div>
         <h1 className="slide-title">هندسه آسیب: پراکنده یا خوشه‌ای؟</h1>
       </div>
 
@@ -133,13 +172,15 @@ export function Slide07TrackCluster({ cue, reducedMotion }: SlideProps) {
           flex: 1,
           minHeight: 0,
           display: 'grid',
-          gridTemplateColumns: cue >= 2 ? '1.1fr 0.9fr' : '1fr',
+          gridTemplateColumns: '1.12fr 0.88fr',
           gap: '28px',
-          alignItems: 'center',
+          alignItems: 'stretch',
         }}
         className="slide-grid-2col"
       >
+        {/* Left/Right Three.js volume comparison */}
         <div
+          className="anim-stagger-1"
           style={{
             height: '100%',
             minHeight: '380px',
@@ -149,13 +190,16 @@ export function Slide07TrackCluster({ cue, reducedMotion }: SlideProps) {
           }}
         >
           <ThreeStage
-            cue={cue}
+            cue={viewMode === 'top' ? 1 : 0}
             reducedMotion={reducedMotion}
+            theme={theme}
             setupScene={setupScene}
-            fallback={<TrackClusterFallback cue={cue} />}
-            ariaLabel="مقایسه دو حجم مساوی با ۲۰ علامت پراکنده در برابر ۲۰ علامت متمرکز"
+            fallback={<TrackClusterFallback />}
+            ariaLabel="مقایسه دو حجم مساوی با ۲۰ علامت پراکنده در سمت چپ و ۲۰ علامت متمرکز در سمت راست"
           />
+          {/* CRITICAL: dir="ltr" aligns Left span with Left (-2.0) sparse volume and Right span with Right (+2.0) dense volume */}
           <div
+            dir="ltr"
             style={{
               position: 'absolute',
               top: '14px',
@@ -164,84 +208,96 @@ export function Slide07TrackCluster({ cue, reducedMotion }: SlideProps) {
               display: 'flex',
               justifyContent: 'space-between',
               pointerEvents: 'none',
-              fontSize: '23px',
+              fontSize: '21px',
               fontWeight: 700,
+              gap: '16px',
             }}
           >
-            <span style={{ color: 'var(--sage)' }}>رسوب پراکنده‌تر (۲۰ علامت نمونه)</span>
-            <span style={{ color: 'var(--sand)' }}>رسوب متراکم‌تر (۲۰ علامت نمونه)</span>
+            <span dir="rtl" style={{ color: 'var(--sage)' }}>
+              رسوب پراکنده‌تر (۲۰ علامت نمونه)
+            </span>
+            <span dir="rtl" style={{ color: 'var(--sand)' }}>
+              رسوب متراکم‌تر (۲۰ علامت نمونه)
+            </span>
           </div>
           <div
             style={{
               position: 'absolute',
               bottom: '12px',
-              right: '24px',
+              right: '20px',
               fontSize: '18px',
               color: 'var(--ink-2)',
             }}
           >
-            {cue === 1 ? 'نمای مقطعی بالا برای مقایسه چگالی فضایی' : 'دو حجم برابر با شمارش یکسان علامت‌های آموزشی'}
+            {viewMode === 'top' ? 'مقطع بالا برای مقایسه چگالی فضایی' : 'دو حجم برابر با شمارش یکسان علامت‌های آموزشی'}
           </div>
         </div>
 
-        {cue >= 2 ? (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '18px',
-              border: '1px solid var(--sand)',
-              background: 'var(--surface)',
-              padding: '22px',
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: '24px', fontWeight: 700, color: 'var(--sand)' }}>
-                نمای نزدیک خوشه ضایعات
-              </span>
-              <span style={{ fontSize: '17px', color: 'var(--ink-2)' }}>هم‌مقیاس نیست</span>
-            </div>
-
-            <svg viewBox="0 0 640 240" width="100%" height="220" role="img" aria-label="شماتیک آسیب خوشه‌ای شامل SSB، DSB و آسیب باز در چند نانومتر">
-              {/* Local helical turns bracket */}
-              <line x1="120" y1="36" x2="520" y2="36" stroke="var(--sand)" strokeWidth="2" />
-              <line x1="120" y1="26" x2="120" y2="46" stroke="var(--sand)" strokeWidth="2" />
-              <line x1="520" y1="26" x2="520" y2="46" stroke="var(--sand)" strokeWidth="2" />
-              <text x="320" y="24" fill="var(--sand)" fontSize="20" fontWeight="700" textAnchor="middle">
-                چند نانومتر / یک تا دو دور مارپیچ
-              </text>
-
-              {/* DNA rails */}
-              <line x1="60" y1="95" x2="210" y2="95" stroke="var(--ink)" strokeWidth="5" />
-              <line x1="240" y1="95" x2="365" y2="95" stroke="var(--ink)" strokeWidth="5" />
-              <line x1="395" y1="95" x2="580" y2="95" stroke="var(--ink)" strokeWidth="5" />
-
-              <line x1="60" y1="165" x2="375" y2="165" stroke="var(--ink)" strokeWidth="5" />
-              <line x1="405" y1="165" x2="580" y2="165" stroke="var(--ink)" strokeWidth="5" />
-
-              {[100, 150, 200, 260, 310, 425, 475, 525].map((rx) => (
-                <line key={rx} x1={rx} y1="99" x2={rx} y2="161" stroke="var(--rule-strong)" strokeWidth="3" />
-              ))}
-
-              {/* SSB + Base damage + DSB inside one cluster */}
-              <circle cx="225" cy="95" r="10" fill="none" stroke="var(--sage)" strokeWidth="2.5" />
-              <polygon points="310,120 322,130 310,140 298,130" fill="var(--sand)" />
-              <rect x="360" y="80" width="50" height="100" fill="none" stroke="var(--error)" strokeWidth="2" />
-
-              <text x="225" y="212" fill="var(--sage)" fontSize="18" textAnchor="middle">SSB</text>
-              <text x="310" y="212" fill="var(--sand)" fontSize="18" textAnchor="middle">آسیب باز</text>
-              <text x="385" y="212" fill="var(--error)" fontSize="18" textAnchor="middle">DSB</text>
-            </svg>
-
-            <div style={{ fontSize: '21px', lineHeight: 1.6, color: 'var(--ink)' }}>
-              فشردگی ضایعات باعث می‌شود آنزیم‌های ترمیم یک ضایعه، با ضایعه مجاور تداخل پیدا کنند یا واسطه ترمیمی، <Bdi>DSB</Bdi> تازه بسازد.
-            </div>
+        {/* Zoomed cluster explanation panel */}
+        <div
+          className="anim-stagger-2"
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            gap: '16px',
+            border: '1px solid var(--sand)',
+            background: 'var(--surface)',
+            padding: '22px',
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: '24px', fontWeight: 700, color: 'var(--sand)' }}>
+              نمای نزدیک خوشه ضایعات
+            </span>
+            <span style={{ fontSize: '17px', color: 'var(--ink-2)' }}>هم‌مقیاس نیست</span>
           </div>
-        ) : null}
+
+          <svg viewBox="0 0 640 240" width="100%" height="230" role="img" aria-label="شماتیک آسیب خوشه‌ای شامل SSB، DSB و آسیب باز در چند نانومتر">
+            <line x1="120" y1="38" x2="520" y2="38" stroke="var(--sand)" strokeWidth="2" />
+            <line x1="120" y1="28" x2="120" y2="48" stroke="var(--sand)" strokeWidth="2" />
+            <line x1="520" y1="28" x2="520" y2="48" stroke="var(--sand)" strokeWidth="2" />
+            <SvgTextFa x="320" y="24" fill="var(--sand)" fontSize="20" fontWeight="700" textAnchor="middle">
+              چند نانومتر (یک تا دو دور مارپیچ)
+            </SvgTextFa>
+
+            {/* DNA rails */}
+            <line x1="60" y1="95" x2="210" y2="95" stroke="var(--ink)" strokeWidth="5" />
+            <line x1="240" y1="95" x2="365" y2="95" stroke="var(--ink)" strokeWidth="5" />
+            <line x1="395" y1="95" x2="580" y2="95" stroke="var(--ink)" strokeWidth="5" />
+
+            <line x1="60" y1="165" x2="375" y2="165" stroke="var(--ink)" strokeWidth="5" />
+            <line x1="405" y1="165" x2="580" y2="165" stroke="var(--ink)" strokeWidth="5" />
+
+            {[100, 150, 200, 260, 310, 425, 475, 525].map((rx) => (
+              <line key={rx} x1={rx} y1="99" x2={rx} y2="161" stroke="var(--rule-strong)" strokeWidth="3" />
+            ))}
+
+            {/* SSB + Base damage + DSB inside one cluster */}
+            <circle cx="225" cy="95" r="10" fill="none" stroke="var(--sage)" strokeWidth="2.5" className="anim-pulse" />
+            <polygon points="310,120 322,130 310,140 298,130" fill="var(--sand)" />
+            <rect x="360" y="80" width="50" height="100" fill="none" stroke="var(--error)" strokeWidth="2.2" />
+
+            <SvgTextLtr x="225" y="214" fill="var(--sage)" fontSize="19" fontWeight="700" textAnchor="middle">
+              SSB
+            </SvgTextLtr>
+            <SvgTextFa x="310" y="214" fill="var(--sand)" fontSize="19" fontWeight="700" textAnchor="middle">
+              آسیب باز
+            </SvgTextFa>
+            <SvgTextLtr x="385" y="214" fill="var(--error)" fontSize="19" fontWeight="700" textAnchor="middle">
+              DSB
+            </SvgTextLtr>
+          </svg>
+
+          <div style={{ fontSize: '21px', lineHeight: 1.6, color: 'var(--ink)' }}>
+            فشردگی ضایعات باعث می‌شود آنزیم‌های ترمیم هنگام پردازش یک ضایعه، با ضایعه مجاور روبه‌رو شوند یا واسطه ترمیمی،{' '}
+            <Bdi>DSB</Bdi> جدید ایجاد کند.
+          </div>
+        </div>
       </div>
 
-      <div className="takeaway-line" style={{ fontSize: '23px' }}>
-        <Bdi>LET</Bdi> بالا معمولاً احتمال و پیچیدگی آسیب خوشه‌ای را افزایش می‌دهد؛ اما تنها عامل نیست.
+      <div className="takeaway-line anim-stagger-3" style={{ fontSize: '23px' }}>
+        <Bdi>LET</Bdi> بالا معمولاً احتمال و پیچیدگی آسیب خوشه‌ای را افزایش می‌دهد؛ اما تنها عامل تعیین‌کننده نیست.
       </div>
     </div>
   );

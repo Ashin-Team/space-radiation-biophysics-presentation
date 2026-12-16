@@ -1,23 +1,54 @@
+import { useEffect, useState } from 'react';
 import { Bdi } from '../components/Bdi';
 import { EvidencePlate, type RoiBox } from '../components/EvidencePlate';
 import type { SlideProps } from './types';
 
-export function Slide10KineticScore({ cue }: SlideProps) {
-  let roi: RoiBox | null = null;
-  if (cue === 1) {
-    roi = { leftPct: 24, topPct: 12, widthPct: 18, heightPct: 76, labelFa: 'ساعت ۱ — قله اولیه پروتون', zoomScale: 1.65 };
-  } else if (cue === 2) {
-    roi = { leftPct: 68, topPct: 38, widthPct: 29, heightPct: 52, labelFa: 'ساعت ۸ تا ۱۲ — ماندگاری کربن', zoomScale: 1.65 };
-  }
+type RoiKey = 'full' | 'early' | 'late';
+
+const ROIS: Record<RoiKey, { label: string; roi: RoiBox | null }> = {
+  full: { label: 'نمای کامل', roi: null },
+  early: {
+    label: 'قله ساعت ۱',
+    roi: { leftPct: 24, topPct: 12, widthPct: 18, heightPct: 76, labelFa: 'ساعت ۱ — قله اولیه پروتون', zoomScale: 1.6 },
+  },
+  late: {
+    label: 'ماندگاری ۸–۱۲ ساعت',
+    roi: { leftPct: 68, topPct: 38, widthPct: 29, heightPct: 52, labelFa: 'ساعت ۸ تا ۱۲ — ماندگاری کربن', zoomScale: 1.6 },
+  },
+};
+
+export function Slide10KineticScore({ resetToken }: SlideProps) {
+  const [roiKey, setRoiKey] = useState<RoiKey>('full');
+
+  useEffect(() => {
+    setRoiKey('full');
+  }, [resetToken]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', justifyContent: 'space-between', gap: '12px' }}>
-      <div className="slide-header" style={{ marginBottom: '4px' }}>
-        <h1 className="slide-title">ترمیم؛ همه آسیب‌ها با یک سرعت رفع نمی‌شوند</h1>
+      <div className="slide-header anim-enter" style={{ marginBottom: '2px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
+          <h1 className="slide-title">ترمیم؛ همه آسیب‌ها با یک سرعت رفع نمی‌شوند</h1>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            {(Object.keys(ROIS) as RoiKey[]).map((k) => (
+              <button
+                key={k}
+                type="button"
+                className="stage-action-btn"
+                aria-pressed={roiKey === k}
+                onClick={() => setRoiKey(k)}
+                style={{ fontSize: '17px', padding: '6px 12px' }}
+              >
+                {ROIS[k].label}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
-      {/* Shallow biological repair strip (neutral, NOT equated to fast/slow) */}
+      {/* Shallow biological repair strip */}
       <div
+        className="slide-grid-3col anim-stagger-1"
         style={{
           display: 'grid',
           gridTemplateColumns: '1fr 1fr 1fr',
@@ -28,7 +59,6 @@ export function Slide10KineticScore({ cue }: SlideProps) {
           fontSize: '19px',
           lineHeight: 1.45,
         }}
-        className="slide-grid-3col"
       >
         <div>
           <strong style={{ color: 'var(--sand)' }}><Bdi>NHEJ</Bdi></strong>: اتصال دو انتها بدون الگوی همولوگ؛ در بخش‌های مختلف چرخه فعال و{' '}
@@ -59,53 +89,40 @@ export function Slide10KineticScore({ cue }: SlideProps) {
           assetPath="assets/papers/fig02_oizumi_2020_fig3b_53bp1_foci.png"
           altFa="نمودار میله‌ای حذف کانون‌های 53BP1 در Oizumi 2020 شکل 3B پس از ۱ Gy"
           epistemicKind="empirical"
-          sourceLabelFa="شکل ۲ گزارش (صفحه ۴) — Oizumi et al., 2020 شکل 3B (خطاها: SD)"
-          roi={roi}
+          sourceLabelFa="Oizumi et al., 2020 شکل 3B — کانون‌های 53BP1 (خطا: SD)"
+          roi={ROIS[roiKey].roi}
           captionFa="مقایسه میانگین 53BP1 foci/cell در کنترل ۰ Gy و ساعت‌های ۱، ۲، ۴، ۸ و ۱۲ پس از ۱ Gy."
+          className="anim-stagger-2"
         />
 
-        <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '12px' }}>
+        <div className="anim-stagger-3" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '12px' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            <div
-              style={{
-                borderInlineStart: `3px solid ${cue === 1 ? 'var(--sand)' : 'var(--rule-quiet)'}`,
-                paddingInlineStart: '14px',
-                opacity: cue >= 1 ? 1 : 0.45,
-              }}
-            >
+            <div style={{ borderInlineStart: '3px solid var(--sand)', paddingInlineStart: '14px' }}>
               <div style={{ fontSize: '21px', fontWeight: 700, color: 'var(--sand)' }}>دامنه اولیه (ساعت ۱)</div>
               <div style={{ fontSize: '19px', color: 'var(--ink-2)' }}>
                 پروتون در ساعت ۱ کانون بیشتری نشان می‌دهد؛ ارتفاع نخستین میله به‌تنهایی پیچیدگی آسیب را تعیین نمی‌کند.
               </div>
             </div>
 
-            <div
-              style={{
-                borderInlineStart: `3px solid ${cue === 2 ? 'var(--sand)' : 'var(--rule-quiet)'}`,
-                paddingInlineStart: '14px',
-                opacity: cue >= 2 ? 1 : 0.45,
-              }}
-            >
+            <div style={{ borderInlineStart: '3px solid var(--sand)', paddingInlineStart: '14px' }}>
               <div style={{ fontSize: '21px', fontWeight: 700, color: 'var(--sand)' }}>دم زمانی دیرتر (۸ تا ۱۲ ساعت)</div>
               <div style={{ fontSize: '19px', color: 'var(--ink-2)' }}>
                 کربن در ساعت‌های دیرتر افت کمتری دارد و کانون‌های بیشتری حفظ می‌کند.
               </div>
             </div>
 
-            {cue >= 3 ? (
-              <div
-                style={{
-                  border: '1px solid var(--rule-strong)',
-                  background: 'var(--surface)',
-                  padding: '12px 14px',
-                  fontSize: '18px',
-                  lineHeight: 1.55,
-                }}
-              >
-                <strong style={{ color: 'var(--sage)' }}>مشاهده مکمل Asaithamby:</strong> حدود <Bdi>70%</Bdi> کانون‌های سه‌نشانگری <Bdi>Fe</Bdi> و حدود{' '}
-                <Bdi>27%</Bdi> نمونه متناظر <Bdi>Si</Bdi> در مؤلفه آهسته برازش قرار گرفتند (مربوط به زیرمجموعه کانون‌های سنجیده‌شده، نه احتمال عمومی هر ضایعه).
-              </div>
-            ) : null}
+            <div
+              style={{
+                border: '1px solid var(--rule-strong)',
+                background: 'var(--surface)',
+                padding: '12px 14px',
+                fontSize: '18px',
+                lineHeight: 1.55,
+              }}
+            >
+              <strong style={{ color: 'var(--sage)' }}>مشاهده مکمل Asaithamby:</strong> حدود <Bdi>70%</Bdi> کانون‌های سه‌نشانگری <Bdi>Fe</Bdi> و حدود{' '}
+              <Bdi>27%</Bdi> نمونه متناظر <Bdi>Si</Bdi> در مؤلفه آهسته برازش قرار گرفتند (مربوط به زیرمجموعه کانون‌های سنجیده‌شده، نه احتمال عمومی هر ضایعه).
+            </div>
           </div>
 
           <div className="takeaway-line" style={{ fontSize: '22px' }}>

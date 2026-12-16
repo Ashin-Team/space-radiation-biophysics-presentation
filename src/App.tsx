@@ -204,10 +204,13 @@ export function App() {
         }
       >
         <SlideComponent
+          key={slideMeta.id}
           cue={cue}
           reducedMotion={reducedMotion}
           resetToken={resetToken}
+          theme={theme}
           onSetCue={(nextCue) => setCue(Math.max(0, Math.min(slideMeta.cueCount, nextCue)))}
+          onGoToSlide={goToSlide}
         />
       </Suspense>
     </DeckShell>

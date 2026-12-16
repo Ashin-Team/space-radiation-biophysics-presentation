@@ -202,7 +202,15 @@ export function DeckShell({
   ]);
 
   const chapterMeta = CHAPTER_META[slide.chapter];
-  const isQuietCoverOrEnd = slide.index === 1 || (slide.index === 33 && cue === slide.cueCount);
+  const isQuietCover = slide.index === 1;
+  const chapterProgressLabel =
+    slide.chapter === 'anita'
+      ? 'فصل ۱ از ۳'
+      : slide.chapter === 'fatemeh'
+        ? 'فصل ۲ از ۳'
+        : slide.chapter === 'sina'
+          ? 'فصل ۳ از ۳'
+          : '';
 
   return (
     <div ref={viewportRef} className="deck-viewport">
@@ -217,14 +225,14 @@ export function DeckShell({
         }
       >
         {/* Minimal top speaker indicator */}
-        {!isQuietCoverOrEnd ? (
+        {!isQuietCover ? (
           <header className="deck-topbar">
             <div className="deck-topbar-speaker">
               <span className="chapter-rule" aria-hidden="true" />
               <span style={{ color: 'var(--ink)', fontWeight: 600 }}>{slide.speaker}</span>
               <span className="deck-topbar-chapter">{chapterMeta.label}</span>
             </div>
-            <div className="deck-topbar-chapter">{slide.layoutName}</div>
+            <div className="deck-topbar-chapter">{chapterProgressLabel}</div>
           </header>
         ) : null}
 
@@ -252,7 +260,7 @@ export function DeckShell({
               aria-label="اسلاید قبلی مستقیم"
               title="پرش به اسلاید قبلی (Shift+←)"
             >
-              «
+              »
             </button>
 
             <span className="slide-counter">
@@ -267,7 +275,7 @@ export function DeckShell({
               aria-label="اسلاید بعدی مستقیم"
               title="پرش به اسلاید بعدی (Shift+→)"
             >
-              »
+              «
             </button>
             <button
               type="button"
@@ -296,7 +304,7 @@ export function DeckShell({
           </div>
 
           <div className="deck-footer-meta">
-            {!isQuietCoverOrEnd ? (
+            {!isQuietCover ? (
               <button
                 type="button"
                 className="chrome-btn desktop-only-btn"

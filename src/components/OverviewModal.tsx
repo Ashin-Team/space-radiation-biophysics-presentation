@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { ASSET_MANIFEST } from '../data/assetManifest';
 import { CHAPTER_META, SLIDES } from '../data/slides';
 import type { ChapterId, SlideDefinition } from '../data/slides';
-import { formatSlideNumber } from '../utils/formatFa';
+import { formatSlideNumber, resolveAssetUrl } from '../utils/formatFa';
 import { Bdi } from './Bdi';
 
 interface OverviewModalProps {
@@ -17,7 +18,9 @@ interface OverviewModalProps {
 
 const CHAPTER_ORDER: ChapterId[] = ['opening', 'anita', 'fatemeh', 'sina'];
 
-function MiniComposition({ slide }: { slide: SlideDefinition }) {
+const ASSET_BY_ID = new Map(ASSET_MANIFEST.map((a) => [a.id, a]));
+
+function SlideCardPreview({ slide }: { slide: SlideDefinition }) {
   const accent =
     slide.chapter === 'anita'
       ? 'var(--sand)'
@@ -27,46 +30,59 @@ function MiniComposition({ slide }: { slide: SlideDefinition }) {
           ? 'var(--sand)'
           : 'var(--ink)';
 
-  if (slide.assetIds.some((id) => id.startsWith('paper-'))) {
+  const imageAsset = slide.assetIds
+    .map((id) => ASSET_BY_ID.get(id))
+    .find((a) => a && a.path.startsWith('assets/'));
+
+  if (imageAsset) {
+    const isPaper = imageAsset.path.includes('papers/');
     return (
-      <svg viewBox="0 0 160 64" width="100%" height="100%" aria-hidden="true">
-        <rect x="14" y="10" width="76" height="44" fill="var(--paper)" stroke="var(--rule-strong)" strokeWidth="1" />
-        <rect x="20" y="18" width="12" height="28" fill="var(--sage)" opacity="0.7" />
-        <rect x="36" y="26" width="12" height="20" fill={accent} opacity="0.85" />
-        <rect x="52" y="14" width="12" height="32" fill="var(--paper-ink)" opacity="0.75" />
-        <line x1="102" y1="20" x2="146" y2="20" stroke={accent} strokeWidth="2" />
-        <line x1="102" y1="30" x2="138" y2="30" stroke="var(--ink-2)" strokeWidth="1.5" />
-        <line x1="102" y1="40" x2="130" y2="40" stroke="var(--rule-strong)" strokeWidth="1.5" />
-      </svg>
-    );
-  }
-  if (slide.index >= 25 && slide.index <= 33) {
-    return (
-      <svg viewBox="0 0 160 64" width="100%" height="100%" aria-hidden="true">
-        <line x1="18" y1="50" x2="142" y2="50" stroke="var(--rule-strong)" strokeWidth="1.2" />
-        <line x1="18" y1="12" x2="18" y2="50" stroke="var(--rule-strong)" strokeWidth="1.2" />
-        <path
-          d={
-            slide.index === 32
-              ? 'M 22 48 L 136 14'
-              : 'M 20 46 C 48 16, 92 18, 138 14'
-          }
-          fill="none"
-          stroke={accent}
-          strokeWidth="2"
+      <div
+        className="overview-thumb"
+        style={{
+          background: isPaper ? 'var(--paper)' : '#FFFFFF',
+          borderInlineStart: `3px solid ${accent}`,
+          padding: '4px',
+        }}
+      >
+        <img
+          src={resolveAssetUrl(imageAsset.path)}
+          alt={slide.title}
+          loading="lazy"
+          style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
         />
-        <circle cx="62" cy="28" r="3" fill="var(--sage)" />
-        <circle cx="102" cy="20" r="3" fill="var(--error)" />
-      </svg>
+      </div>
     );
   }
+
+  const kindBadge = slide.usesThree
+    ? 'صحنه سه‌بعدی تعاملی'
+    : slide.chapter === 'sina'
+      ? 'چارچوب مدل ریاضی'
+      : 'طرح‌واره تحلیلی';
+
   return (
-    <svg viewBox="0 0 160 64" width="100%" height="100%" aria-hidden="true">
-      <circle cx="44" cy="32" r="16" fill="none" stroke="var(--sage)" strokeWidth="1.5" />
-      <path d="M 22 42 Q 62 24 138 20" fill="none" stroke={accent} strokeWidth="2" />
-      <line x1="78" y1="36" x2="138" y2="36" stroke="var(--rule-strong)" strokeWidth="1.5" />
-      <line x1="78" y1="44" x2="120" y2="44" stroke="var(--rule-quiet)" strokeWidth="1.5" />
-    </svg>
+    <div
+      className="overview-thumb"
+      style={{
+        borderInlineStart: `3px solid ${accent}`,
+        padding: '8px 12px',
+        justifyContent: 'space-between',
+        background: 'var(--surface)',
+      }}
+    >
+      <span style={{ fontSize: '13px', color: accent, fontWeight: 600 }}>{kindBadge}</span>
+      <span
+        style={{
+          fontSize: '20px',
+          fontWeight: 700,
+          color: 'var(--rule-strong)',
+          fontVariantNumeric: 'tabular-nums',
+        }}
+      >
+        {formatSlideNumber(slide.index)}
+      </span>
+    </div>
   );
 }
 
@@ -176,9 +192,7 @@ export function OverviewModal({
                       tabIndex={0}
                       aria-current={isCurrent ? 'page' : undefined}
                     >
-                      <div className="overview-thumb">
-                        <MiniComposition slide={s} />
-                      </div>
+                      <SlideCardPreview slide={s} />
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <span style={{ fontSize: '14px', color: 'var(--sand)', fontWeight: 700 }}>
                           {formatSlideNumber(s.index)}

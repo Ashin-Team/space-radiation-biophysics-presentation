@@ -78,12 +78,13 @@
   }
 
   .deck-stage-frame.mobile-reflow .deck-footer {
-    position: fixed;
+    position: sticky;
     left: 0;
     right: 0;
     bottom: 0;
     height: 60px;
     padding: 0 12px;
+    margin-inline: -16px;
     background: var(--surface);
     border-top: 1px solid var(--rule-quiet);
     font-size: 14px;

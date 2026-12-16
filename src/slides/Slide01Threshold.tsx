@@ -1,12 +1,9 @@
 import { Bdi } from '../components/Bdi';
-import { EpistemicTag } from '../components/EpistemicTag';
+import { SvgLtr, SvgTextFa } from '../components/SvgText';
 import { DECK_SPEAKERS_LINE_FA } from '../data/slides';
 import type { SlideProps } from './types';
 
-export function Slide01Threshold({ cue, reducedMotion, onSetCue }: SlideProps) {
-  const showWindows = reducedMotion || cue >= 1;
-  const showQuestion = reducedMotion || cue >= 2;
-
+export function Slide01Threshold({ onGoToSlide }: SlideProps) {
   return (
     <div
       style={{
@@ -24,18 +21,41 @@ export function Slide01Threshold({ cue, reducedMotion, onSetCue }: SlideProps) {
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          height: '86%',
-          paddingBlock: '12px',
+          height: '92%',
+          paddingBlock: '14px',
         }}
       >
         <div>
-          <div style={{ marginBottom: '26px' }}>
-            <EpistemicTag kind="educational-schematic" detail="ارائه پژوهش گروهی | مدل مرجع V4 Rev. 2" />
+          <div
+            className="anim-enter"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '12px',
+              marginBottom: '22px',
+              fontSize: '20px',
+              color: 'var(--sand)',
+              fontWeight: 600,
+              letterSpacing: '0.01em',
+            }}
+          >
+            <span
+              style={{
+                display: 'inline-block',
+                width: '32px',
+                height: '2px',
+                background: 'var(--sand)',
+              }}
+              aria-hidden="true"
+            />
+            <span>پژوهش بیوفیزیک پرتو و پیری سلولی</span>
           </div>
+
           <h1
+            className="anim-stagger-1"
             style={{
               margin: 0,
-              fontSize: '58px',
+              fontSize: '56px',
               lineHeight: 1.32,
               fontWeight: 800,
               color: 'var(--ink)',
@@ -48,138 +68,194 @@ export function Slide01Threshold({ cue, reducedMotion, onSetCue }: SlideProps) {
             و القای پیری سلولی
           </h1>
 
-          {/* Three chapter windows revealed on cue 1 */}
+          {/* Clickable chapter navigation cards */}
           <div
+            className="anim-stagger-2"
             style={{
-              marginTop: '38px',
-              display: 'flex',
-              gap: '18px',
-              flexWrap: 'wrap',
-              opacity: showWindows ? 1 : 0.22,
-              transition: 'opacity 320ms var(--ease-calm)',
+              marginTop: '36px',
+              display: 'grid',
+              gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+              gap: '16px',
             }}
           >
             {[
-              { label: '۱. تابش و آسیب', sub: 'فصل اول — آنیتا', active: cue === 1 },
-              { label: '۲. پاسخ زیستی و پیری', sub: 'فصل دوم — فاطمه', active: cue === 1 },
-              { label: '۳. مدل و آزمون فرضیه', sub: 'فصل سوم — سینا', active: cue >= 1 },
-            ].map((w, idx) => (
+              { target: 2, label: '۱. تابش و آسیب', sub: 'فصل اول — آنیتا', accent: 'var(--sand)' },
+              { target: 11, label: '۲. پاسخ زیستی و پیری', sub: 'فصل دوم — فاطمه', accent: 'var(--sage)' },
+              { target: 20, label: '۳. مدل و آزمون فرضیه', sub: 'فصل سوم — سینا', accent: 'var(--sand)' },
+            ].map((w) => (
               <button
-                key={idx}
+                key={w.target}
                 type="button"
-                onClick={() => onSetCue(idx === 2 ? 2 : 1)}
+                className="stage-action-btn"
+                onClick={() => onGoToSlide(w.target, 0)}
                 style={{
                   textAlign: 'right',
-                  background: w.active ? 'var(--sand-soft)' : 'transparent',
-                  border: `1px solid ${w.active ? 'var(--sand)' : 'var(--rule-quiet)'}`,
-                  padding: '10px 18px',
-                  borderRadius: '2px',
+                  background: 'var(--surface)',
+                  border: '1px solid var(--rule-quiet)',
+                  borderTop: `3px solid ${w.accent}`,
+                  padding: '14px 16px',
+                  borderRadius: '3px',
                   cursor: 'pointer',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '4px',
                 }}
               >
-                <div style={{ fontSize: '23px', fontWeight: 700, color: 'var(--sand)' }}>{w.label}</div>
-                <div style={{ fontSize: '18px', color: 'var(--ink-2)', marginTop: '2px' }}>{w.sub}</div>
+                <div style={{ fontSize: '21px', fontWeight: 700, color: w.accent }}>{w.label}</div>
+                <div style={{ fontSize: '17px', color: 'var(--ink-2)' }}>{w.sub}</div>
               </button>
             ))}
           </div>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           <div
+            className="anim-stagger-3"
             style={{
-              opacity: showQuestion ? 1 : 0,
-              transform: showQuestion ? 'translateY(0)' : 'translateY(8px)',
-              transition: 'opacity 360ms var(--ease-calm), transform 360ms var(--ease-calm)',
-              fontSize: '30px',
+              fontSize: '29px',
+              lineHeight: 1.5,
               fontWeight: 600,
               color: 'var(--sand)',
               borderInlineStart: '3px solid var(--sand)',
-              paddingInlineStart: '18px',
+              background: 'var(--sand-soft)',
+              padding: '14px 20px',
+              borderRadius: '2px',
             }}
           >
             آیا تاریخچه ترمیم می‌تواند پیش‌بینی پاسخ پیری را بهتر کند؟
           </div>
 
           <div
+            className="anim-stagger-4"
             style={{
               borderTop: '1px solid var(--rule-quiet)',
               paddingTop: '18px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              fontSize: '26px',
+              fontSize: '25px',
             }}
           >
             <span style={{ fontWeight: 700, color: 'var(--ink)' }}>{DECK_SPEAKERS_LINE_FA}</span>
-            <span style={{ fontSize: '21px', color: 'var(--ink-2)' }}>پروژه درس بیوفیزیک</span>
+            <span style={{ fontSize: '20px', color: 'var(--ink-2)' }}>۳۳ صحنه علمی یکپارچه</span>
           </div>
         </div>
       </div>
 
-      {/* Left scientific engraving plate: Earth contour -> cell boundary -> DNA cut -> coordinate trace */}
-      <div style={{ width: '100%', height: '88%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <svg viewBox="0 0 780 760" width="100%" height="100%" role="img" aria-label="حکاکی مفهومی مسیر تابش از سپر زمین تا برش DNA و منحنی مدل">
-          {/* Quiet measurement frame */}
-          <rect x="24" y="24" width="732" height="712" fill="none" stroke="var(--rule-quiet)" strokeWidth="1" />
+      {/* Left scientific engraving motif: Magnetosphere -> Nucleus & Helix DSB -> Senescence Response Curve */}
+      <div
+        className="anim-stagger-2"
+        style={{ width: '100%', height: '92%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+      >
+        <svg
+          viewBox="0 0 780 760"
+          width="100%"
+          height="100%"
+          role="img"
+          aria-label="نمودار مفهومی پیوند تابش فضایی، آسیب دو‌رشته‌ای DNA و مدل پاسخ پیری"
+        >
+          <defs>
+            <radialGradient id="coverNucleusGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="var(--sand)" stopOpacity="0.16" />
+              <stop offset="100%" stopColor="var(--bg)" stopOpacity="0" />
+            </radialGradient>
+          </defs>
 
-          {/* Window 1: Partial Earth & magnetosphere contour at top-left edge */}
-          <g opacity={cue === 0 || showWindows ? 1 : 0.4}>
-            <path d="M 24 240 A 260 260 0 0 1 260 24" fill="none" stroke="var(--rule-strong)" strokeWidth="1.5" />
-            <path d="M 24 290 A 320 320 0 0 1 320 24" fill="none" stroke="var(--sage)" strokeWidth="1" strokeDasharray="6 6" />
-            <text x="64" y="88" fill="var(--ink-2)" fontSize="20" textAnchor="start">
-              {showWindows ? 'تابش و آسیب' : ''}
-            </text>
+          {/* Architectural frame & subtle coordinate ticks */}
+          <rect x="24" y="24" width="732" height="712" fill="var(--surface)" fillOpacity="0.35" stroke="var(--rule-quiet)" strokeWidth="1.2" />
+          {[140, 260, 380, 500, 620].map((y) => (
+            <line key={y} x1="24" y1={y} x2="36" y2={y} stroke="var(--rule-strong)" strokeWidth="1" />
+          ))}
+
+          {/* Window 1: Earth Magnetosphere limb */}
+          <g>
+            <path d="M 24 236 A 256 256 0 0 1 256 24" fill="none" stroke="var(--rule-strong)" strokeWidth="1.8" />
+            <path d="M 24 294 A 318 318 0 0 1 318 24" fill="none" stroke="var(--sage)" strokeWidth="1.4" strokeDasharray="6 6" />
+            <circle cx="58" cy="58" r="18" fill="none" stroke="var(--rule-strong)" strokeWidth="1.5" />
+            <SvgTextFa x="94" y="72" fill="var(--ink-2)" fontSize="20" fontWeight="600" textAnchor="end">
+              فیزیک تابش فضایی
+            </SvgTextFa>
           </g>
 
-          {/* Window 2: Schematic cellular & nuclear boundary */}
-          <g opacity={cue === 0 || showWindows ? 1 : 0.45}>
-            <ellipse cx="385" cy="375" rx="210" ry="155" fill="none" stroke="var(--sage)" strokeWidth="1.5" />
-            <circle cx="405" cy="375" r="78" fill="none" stroke="var(--rule-strong)" strokeWidth="1.2" strokeDasharray="4 4" />
-            {/* Tiny DNA double rail inside nucleus with a clear cut */}
-            <path d="M 342 355 C 365 340, 385 370, 396 365" fill="none" stroke="var(--ink)" strokeWidth="2.5" />
-            <path d="M 414 365 C 430 360, 448 388, 470 375" fill="none" stroke="var(--ink)" strokeWidth="2.5" />
-            <path d="M 342 385 C 365 370, 385 400, 396 395" fill="none" stroke="var(--ink)" strokeWidth="2.5" />
-            <path d="M 414 395 C 430 390, 448 418, 470 405" fill="none" stroke="var(--ink)" strokeWidth="2.5" />
-            <line x1="405" y1="354" x2="405" y2="404" stroke="var(--error)" strokeWidth="1.5" strokeDasharray="3 3" />
-            {showWindows ? (
-              <text x="530" y="246" fill="var(--sage)" fontSize="20" textAnchor="end">
-                پاسخ زیستی و پیری
-              </text>
-            ) : null}
+          {/* Window 2: Cellular nucleus & clean helical cut */}
+          <g>
+            <circle cx="395" cy="365" r="160" fill="url(#coverNucleusGlow)" />
+            <ellipse cx="395" cy="365" rx="225" ry="152" fill="none" stroke="var(--sage)" strokeWidth="1.8" />
+            <circle cx="395" cy="365" r="88" fill="var(--bg)" fillOpacity="0.55" stroke="var(--rule-strong)" strokeWidth="1.4" strokeDasharray="5 5" />
+
+            {/* Clean DNA wave with crisp DSB gap */}
+            <path d="M 326 348 Q 352 325, 382 350" fill="none" stroke="var(--ink)" strokeWidth="3" />
+            <path d="M 408 352 Q 438 378, 464 352" fill="none" stroke="var(--ink)" strokeWidth="3" />
+            <path d="M 326 380 Q 352 404, 382 378" fill="none" stroke="var(--sage)" strokeWidth="3" />
+            <path d="M 408 376 Q 438 350, 464 378" fill="none" stroke="var(--sage)" strokeWidth="3" />
+            <line x1="348" y1="342" x2="348" y2="386" stroke="var(--rule-strong)" strokeWidth="2" />
+            <line x1="366" y1="340" x2="366" y2="388" stroke="var(--rule-strong)" strokeWidth="2" />
+            <line x1="424" y1="358" x2="424" y2="370" stroke="var(--rule-strong)" strokeWidth="2" />
+            <line x1="444" y1="360" x2="444" y2="368" stroke="var(--rule-strong)" strokeWidth="2" />
+
+            {/* Lesion break burst */}
+            <line x1="395" y1="334" x2="395" y2="396" stroke="var(--error)" strokeWidth="2" strokeDasharray="4 3" className="anim-pulse" />
+            <circle cx="395" cy="365" r="7" fill="var(--error)" className="anim-pulse" />
+
+            <SvgTextFa x="545" y="232" fill="var(--sage)" fontSize="20" fontWeight="600" textAnchor="start">
+              آسیب <SvgLtr>DNA</SvgLtr> و تصمیم سلول
+            </SvgTextFa>
           </g>
 
-          {/* Window 3: Coordinate trace at lower-right */}
-          <g opacity={cue === 0 || showWindows ? 1 : 0.45}>
-            <line x1="410" y1="650" x2="710" y2="650" stroke="var(--rule-strong)" strokeWidth="1.5" />
-            <line x1="410" y1="510" x2="410" y2="650" stroke="var(--rule-strong)" strokeWidth="1.5" />
+          {/* Animated ionizing particle track traversing from upper-left through DNA */}
+          <line
+            x1="82"
+            y1="138"
+            x2="395"
+            y2="365"
+            stroke="var(--sand)"
+            strokeWidth="2.8"
+            strokeDasharray="10 6"
+            className="anim-track-flow"
+          />
+          {[145, 208, 272, 336].map((tx, idx) => {
+            const ty = 138 + ((tx - 82) / (395 - 82)) * (365 - 138);
+            return (
+              <circle
+                key={idx}
+                cx={tx}
+                cy={ty}
+                r="4"
+                fill="var(--sand)"
+                className="anim-pulse"
+              />
+            );
+          })}
+
+          {/* Window 3: Quantitative repair/senescence curve at lower-right */}
+          <g>
+            <line x1="415" y1="668" x2="715" y2="668" stroke="var(--rule-strong)" strokeWidth="1.6" />
+            <line x1="415" y1="528" x2="415" y2="668" stroke="var(--rule-strong)" strokeWidth="1.6" />
             <path
-              d="M 412 638 C 460 555, 550 538, 696 530"
+              d="M 418 656 C 468 575, 558 556, 704 544"
               fill="none"
               stroke="var(--ink)"
-              strokeWidth="2.4"
+              strokeWidth="2.8"
+              pathLength={100}
+              className="anim-draw"
             />
-            <line x1="412" y1="646" x2="696" y2="516" stroke="var(--rule-strong)" strokeWidth="1" strokeDasharray="4 4" />
-            {showWindows ? (
-              <text x="696" y="492" fill="var(--sand)" fontSize="20" textAnchor="end">
-                مدل و آزمون فرضیه
-              </text>
-            ) : null}
+            <line x1="418" y1="662" x2="704" y2="532" stroke="var(--rule-strong)" strokeWidth="1.2" strokeDasharray="4 4" />
+            <circle cx="520" cy="576" r="5" fill="var(--sand)" />
+            <circle cx="635" cy="552" r="5" fill="var(--sage)" />
+            <SvgTextFa x="708" y="514" fill="var(--sand)" fontSize="20" fontWeight="600" textAnchor="start">
+              مدل‌سازی ریاضی و آزمون فرضیه
+            </SvgTextFa>
           </g>
 
-          {/* Focus sand trace linking the three scales conceptually */}
+          {/* Dashed trajectory linking biology to model readout */}
           <path
-            d="M 92 146 L 405 375"
+            d="M 395 365 C 436 435, 444 505, 470 594"
             fill="none"
             stroke="var(--sand)"
-            strokeWidth={cue === 1 ? '2.8' : '1.8'}
-          />
-          <circle cx="405" cy="375" r="5" fill="var(--sand)" />
-          <path
-            d="M 405 375 C 445 430, 440 480, 465 555"
-            fill="none"
-            stroke="var(--sand)"
-            strokeWidth="1.2"
+            strokeWidth="1.5"
             strokeDasharray="5 5"
+            pathLength={100}
+            className="anim-draw-slow"
           />
         </svg>
       </div>

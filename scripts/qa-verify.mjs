@@ -37,13 +37,18 @@ await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 const { port } = server.address();
 const baseUrl = `http://127.0.0.1:${port}/`;
 
+// Cross-platform Chrome/Chromium binary discovery with Playwright fallback
 const chromePath = [
   'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
   'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+  '/usr/bin/google-chrome',
+  '/usr/bin/chromium',
+  '/usr/bin/chromium-browser',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
 ].find((p) => fs.existsSync(p));
 
 const browser = await chromium.launch({
-  executablePath: chromePath,
+  ...(chromePath ? { executablePath: chromePath } : {}),
   headless: true,
   args: ['--use-gl=angle', '--use-angle=swiftshader'],
 });
@@ -79,14 +84,14 @@ try {
     if (res.status() >= 400) report.failedRequests.push(`${res.status()} ${res.url()}`);
   });
 
-  // 1. Capture all 33 slides at 1920x1080 (final cue state or default? Let's capture default arrival state for all 33!)
+  // 1. Capture all 33 slides at 1920x1080 after entrance animations finish (~650ms)
   await page.goto(`${baseUrl}#/slide/01`, { waitUntil: 'networkidle' });
-  await page.waitForTimeout(350);
+  await page.waitForTimeout(700);
 
   for (let i = 1; i <= 33; i++) {
     const id = String(i).padStart(2, '0');
     await page.goto(`${baseUrl}#/slide/${id}`, { waitUntil: 'networkidle' });
-    await page.waitForTimeout(i === 3 || i === 5 || i === 7 ? 450 : 220);
+    await page.waitForTimeout(820);
 
     const check = await page.evaluate(() => ({
       katexErrors: document.querySelectorAll('.katex-error').length,
@@ -104,31 +109,38 @@ try {
   for (let i = 1; i <= 33; i++) {
     const id = String(i).padStart(2, '0');
     await page.goto(`${baseUrl}#/slide/${id}`, { waitUntil: 'networkidle' });
-    await page.waitForTimeout(i === 3 || i === 5 || i === 7 ? 400 : 180);
+    await page.waitForTimeout(600);
     const hOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     if (hOverflow) report.overflows.push({ slide: id, viewport: '1280x720' });
     await page.screenshot({ path: path.join(SHOT_DIR, '1280', `slide_${id}.png`) });
   }
 
-  // 3. Capture key cue states at 1920x1080
+  // 3. Interactive state checks (no cue-blocking!)
   await page.setViewportSize({ width: 1920, height: 1080 });
-  const cueShots = [
-    ['01', 2], ['02', 2], ['03', 2], ['04', 2], ['05', 2], ['06', 2], ['07', 2],
-    ['08', 2], ['09', 1], ['09', 2], ['10', 3], ['12', 2], ['13', 2], ['14', 3],
-    ['15', 2], ['16', 2], ['17', 2], ['18', 1], ['19', 3], ['20', 3], ['21', 2],
-    ['22', 3], ['23', 3], ['24', 3], ['25', 2], ['26', 3], ['27', 2], ['28', 2],
-    ['29', 1], ['30', 1], ['30', 2], ['31', 2], ['32', 2], ['33', 2],
-  ];
-  for (const [id, targetCue] of cueShots) {
-    await page.goto(`${baseUrl}#/slide/${id}`, { waitUntil: 'networkidle' });
-    await page.waitForTimeout(200);
-    for (let c = 0; c < targetCue; c++) {
-      await page.keyboard.press('ArrowRight');
-      await page.waitForTimeout(160);
-    }
-    await page.waitForTimeout(220);
-    await page.screenshot({ path: path.join(SHOT_DIR, 'cues', `slide_${id}_cue${targetCue}.png`) });
-  }
+
+  // Slide 09 ROI preset
+  await page.goto(`${baseUrl}#/slide/09`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(550);
+  await page.getByRole('button', { name: 'Fe — ۳۰ دقیقه' }).click();
+  await page.waitForTimeout(250);
+  await page.screenshot({ path: path.join(SHOT_DIR, 'cues', 'slide_09_roi_fe30.png') });
+
+  // Slide 17 mode switcher
+  await page.goto(`${baseUrl}#/slide/17`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(550);
+  await page.getByRole('button', { name: /فقط سلول‌های مثبت/ }).click();
+  await page.waitForTimeout(250);
+  await page.screenshot({ path: path.join(SHOT_DIR, 'cues', 'slide_17_pos_only.png') });
+
+  // Slide 30 tabs (synthetic N0=100 & Oizumi H/He/C)
+  await page.goto(`${baseUrl}#/slide/30`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(550);
+  await page.getByRole('button', { name: /۲\. سناریوی/ }).click();
+  await page.waitForTimeout(450);
+  await page.screenshot({ path: path.join(SHOT_DIR, 'cues', 'slide_30_tab1.png') });
+  await page.getByRole('button', { name: /۳\. تشخیص/ }).click();
+  await page.waitForTimeout(820);
+  await page.screenshot({ path: path.join(SHOT_DIR, 'cues', 'slide_30_tab2.png') });
 
   // 4. Disabled WebGL fallback test (?nowebgl=1 on slides 03, 05, 07)
   const fallbackStatus = {};
@@ -136,6 +148,7 @@ try {
     await page.goto(`${baseUrl}?nowebgl=1#/slide/${id}`, { waitUntil: 'networkidle' });
     await page.waitForSelector('.slide-title', { timeout: 5000 });
     await page.waitForSelector('[data-testid="three-fallback"]', { timeout: 5000 });
+    await page.waitForTimeout(450);
     fallbackStatus[id] = await page.locator('[data-testid="three-fallback"]').isVisible();
     await page.screenshot({ path: path.join(SHOT_DIR, 'modes', `nowebgl_${id}.png`) });
   }
@@ -144,13 +157,13 @@ try {
   // 5. Light theme & Mobile 390x844 samples
   await page.goto(`${baseUrl}#/slide/01`, { waitUntil: 'networkidle' });
   await page.keyboard.press('g');
-  await page.waitForTimeout(150);
+  await page.waitForTimeout(250);
   await page.screenshot({ path: path.join(SHOT_DIR, 'modes', 'overview_modal.png') });
   await page.getByRole('button', { name: /حالت روشن پروژکتور/ }).click();
   await page.keyboard.press('Escape');
-  for (const id of ['01', '09', '25', '32']) {
+  for (const id of ['01', '03', '05', '07', '08', '09', '17', '25', '30', '32', '33']) {
     await page.goto(`${baseUrl}#/slide/${id}`, { waitUntil: 'networkidle' });
-    await page.waitForTimeout(200);
+    await page.waitForTimeout(600);
     await page.screenshot({ path: path.join(SHOT_DIR, 'modes', `light_${id}.png`) });
   }
   // Restore dark theme
@@ -161,44 +174,40 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const id of ['01', '09', '17', '25', '32', '33']) {
     await page.goto(`${baseUrl}#/slide/${id}`, { waitUntil: 'networkidle' });
-    await page.waitForTimeout(220);
+    await page.waitForTimeout(600);
     const mobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     if (mobileOverflow) report.overflows.push({ slide: id, viewport: '390x844' });
     await page.screenshot({ path: path.join(SHOT_DIR, 'modes', `mobile_${id}.png`), fullPage: true });
   }
 
-  // 6. Live keyboard & deep-link & reset rehearsal
+  // 6. Live keyboard & deep-link & reset rehearsal + Slide 01 chapter click
   await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto(`${baseUrl}#/slide/01`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(400);
+  await page.getByRole('button', { name: /فصل سوم — سینا/ }).click();
+  await page.waitForTimeout(250);
+  report.rehearsal.coverNavToSinaHash = await page.evaluate(() => window.location.hash);
+
   await page.goto(`${baseUrl}#/slide/25`, { waitUntil: 'networkidle' });
   await page.reload({ waitUntil: 'networkidle' });
   report.rehearsal.deepLink25ReloadHash = await page.evaluate(() => window.location.hash);
 
-  // Source drawer & Escape
   await page.keyboard.press('s');
-  await page.waitForTimeout(150);
+  await page.waitForTimeout(200);
   report.rehearsal.drawerOpened = await page.locator('aside[role="dialog"]').isVisible();
   await page.screenshot({ path: path.join(SHOT_DIR, 'modes', 'source_drawer_25.png') });
   await page.keyboard.press('Escape');
   report.rehearsal.drawerClosedOnEsc = !(await page.locator('aside[role="dialog"]').isVisible());
 
-  // Traverse 01 -> 33 via Shift+ArrowRight, then 33 -> 01 via Shift+ArrowLeft
   await page.goto(`${baseUrl}#/slide/01`, { waitUntil: 'networkidle' });
   for (let i = 1; i < 33; i++) {
-    await page.keyboard.press('Shift+ArrowRight');
+    await page.keyboard.press('ArrowRight');
   }
   report.rehearsal.endHashAfterForward = await page.evaluate(() => window.location.hash);
   for (let i = 33; i > 1; i--) {
-    await page.keyboard.press('Shift+ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
   }
   report.rehearsal.startHashAfterBackward = await page.evaluate(() => window.location.hash);
-
-  // E03 & E05 professor Q&A interaction + R reset
-  await page.goto(`${baseUrl}#/slide/30`, { waitUntil: 'networkidle' });
-  await page.keyboard.press('ArrowRight');
-  await page.waitForTimeout(100);
-  const e03MidHash = await page.evaluate(() => window.location.hash);
-  await page.keyboard.press('r');
-  report.rehearsal.e03StateResetOk = e03MidHash === '#/slide/30';
 
   fs.writeFileSync(path.join(SHOT_DIR, 'qa-report.json'), JSON.stringify(report, null, 2), 'utf8');
   console.log('QA Verification complete:', JSON.stringify(report, null, 2));

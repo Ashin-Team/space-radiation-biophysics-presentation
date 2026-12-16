@@ -39,7 +39,7 @@ export function EvidencePlate({
   darkPlate = false,
 }: EvidencePlateProps) {
   const [lightboxOpen, setLightboxOpen] = useState(false);
-  const [zoomActive, setZoomActive] = useState(true);
+  const [zoomActive, setZoomActive] = useState(false);
   const src = resolveAssetUrl(assetPath);
 
   useEffect(() => {

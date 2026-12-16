@@ -2,35 +2,53 @@ import { useCallback } from 'react';
 import * as THREE from 'three';
 import { Bdi } from '../components/Bdi';
 import { EpistemicTag } from '../components/EpistemicTag';
+import { SvgLtr, SvgTextFa } from '../components/SvgText';
 import { ThreeStage, type ThreeSceneContext } from '../components/ThreeStage';
 import type { SlideProps } from './types';
 
 function HelixFallbackSvg() {
+  // Exact sampled double-helix curve so base-pair rungs terminate directly on the strands
+  const strandA: string[] = [];
+  const strandB: string[] = [];
+  const rungLines: Array<{ x1: number; x2: number; y: number }> = [];
+
+  for (let i = 0; i <= 40; i++) {
+    const u = i / 40;
+    const y = 78 + u * 356;
+    const theta = u * Math.PI * 2.5;
+    const x1 = 240 + Math.sin(theta) * 76;
+    const x2 = 240 - Math.sin(theta) * 76;
+    strandA.push(`${i === 0 ? 'M' : 'L'} ${x1.toFixed(1)} ${y.toFixed(1)}`);
+    strandB.push(`${i === 0 ? 'M' : 'L'} ${x2.toFixed(1)} ${y.toFixed(1)}`);
+    if (i > 1 && i < 39 && i % 4 === 0 && Math.abs(x1 - x2) > 22) {
+      rungLines.push({ x1, x2, y });
+    }
+  }
+
   return (
     <svg viewBox="0 0 480 480" width="100%" height="100%" role="img" aria-label="شماتیک مارپیچ سه‌بعدی DNA">
-      <text x="240" y="38" fill="var(--ink-2)" fontSize="20" textAnchor="middle">
+      <SvgTextFa x="240" y="38" fill="var(--ink-2)" fontSize="20" textAnchor="middle">
         قطعه مارپیچ دوگانه (شماتیک)
-      </text>
-      <path
-        d="M 170 80 C 310 130, 310 210, 170 260 C 310 310, 310 390, 170 440"
-        fill="none"
-        stroke="var(--sand)"
-        strokeWidth="6"
-      />
-      <path
-        d="M 310 80 C 170 130, 170 210, 310 260 C 170 310, 170 390, 310 440"
-        fill="none"
-        stroke="var(--sage)"
-        strokeWidth="6"
-      />
-      {[105, 135, 195, 225, 285, 315, 375, 405].map((y, idx) => (
-        <line key={idx} x1="196" y1={y} x2="284" y2={y} stroke="var(--ink-2)" strokeWidth="3" opacity="0.65" />
+      </SvgTextFa>
+      {rungLines.map((r, idx) => (
+        <line
+          key={idx}
+          x1={r.x1}
+          y1={r.y}
+          x2={r.x2}
+          y2={r.y}
+          stroke="var(--ink-2)"
+          strokeWidth="3.2"
+          opacity="0.7"
+        />
       ))}
+      <path d={strandA.join(' ')} fill="none" stroke="var(--sand)" strokeWidth="6" strokeLinecap="round" />
+      <path d={strandB.join(' ')} fill="none" stroke="var(--sage)" strokeWidth="6" strokeLinecap="round" />
     </svg>
   );
 }
 
-export function Slide05DnaLanguage({ cue, reducedMotion }: SlideProps) {
+export function Slide05DnaLanguage({ cue, reducedMotion, theme }: SlideProps) {
   const setupScene = useCallback((ctx: ThreeSceneContext) => {
     const { scene, camera, renderer } = ctx;
     const disposables: Array<{ dispose: () => void }> = [];
@@ -81,10 +99,21 @@ export function Slide05DnaLanguage({ cue, reducedMotion }: SlideProps) {
 
     return {
       updateCue: (c: number) => {
-        targetAngle = 0.2 + c * 0.65;
+        targetAngle = 0.2 + c * 0.5;
+      },
+      updateTheme: (mode: 'dark' | 'light') => {
+        if (mode === 'light') {
+          matA.color.setHex(0x8d652b);
+          matB.color.setHex(0x4b6650);
+          rungMat.color.setHex(0x4e544c);
+        } else {
+          matA.color.setHex(0xd1b483);
+          matB.color.setHex(0x9dae9a);
+          rungMat.color.setHex(0xc5c8c1);
+        }
       },
       renderFrame: (elapsed: number) => {
-        dnaGroup.rotation.y = targetAngle + elapsed * 0.25;
+        dnaGroup.rotation.y = targetAngle + elapsed * 0.28;
         renderer.render(scene, camera);
       },
       dispose: () => disposables.forEach((d) => d.dispose()),
@@ -92,9 +121,9 @@ export function Slide05DnaLanguage({ cue, reducedMotion }: SlideProps) {
   }, []);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', justifyContent: 'space-between' }}>
-      <div className="slide-header">
-        <EpistemicTag kind="educational-schematic" detail="بخش ۱.۳ و جدول ۱ گزارش — زبان مشترک ضایعات DNA" />
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', justifyContent: 'space-between', gap: '12px' }}>
+      <div className="slide-header anim-enter" style={{ marginBottom: '6px' }}>
+        <EpistemicTag kind="educational-schematic" detail="زبان مشترک شمارش ضایعات DNA" />
         <h1 className="slide-title"><Bdi>DNA</Bdi> و زبان شمارش آسیب</h1>
       </div>
 
@@ -111,6 +140,7 @@ export function Slide05DnaLanguage({ cue, reducedMotion }: SlideProps) {
       >
         {/* 3D helix cutaway */}
         <div
+          className="anim-stagger-1"
           style={{
             height: '100%',
             minHeight: '380px',
@@ -122,6 +152,7 @@ export function Slide05DnaLanguage({ cue, reducedMotion }: SlideProps) {
           <ThreeStage
             cue={cue}
             reducedMotion={reducedMotion}
+            theme={theme}
             setupScene={setupScene}
             fallback={<HelixFallbackSvg />}
             ariaLabel="قطعه سه‌بعدی مارپیچ DNA متصل به نردبان دوبعدی"
@@ -138,35 +169,35 @@ export function Slide05DnaLanguage({ cue, reducedMotion }: SlideProps) {
               border: '1px solid var(--rule-quiet)',
             }}
           >
-            نمای اتصال سه‌بعدی به نردبان دوبعدی
+            نمای سه‌بعدی مارپیچ و باز شدن به نردبان دوبعدی
           </div>
         </div>
 
         {/* Reusable flat 2D ladder grammar */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          <svg viewBox="0 0 980 410" width="100%" height="100%" role="img" aria-label="نردبان دوبعدی DNA با مثال‌های SSB، DSB، آسیب باز و علامت خوشه">
-            {/* Highlight one base pair on cue 1 */}
+        <div className="anim-stagger-2" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          <svg viewBox="0 0 980 400" width="100%" height="100%" role="img" aria-label="نردبان دوبعدی DNA با مثال‌های SSB، DSB، آسیب باز و علامت خوشه">
+            {/* Highlight one base pair */}
             <rect
               x="76"
               y="108"
               width="72"
               height="164"
-              fill={cue >= 1 ? 'var(--sand-soft)' : 'none'}
-              stroke={cue >= 1 ? 'var(--sand)' : 'var(--rule-quiet)'}
+              fill="var(--sand-soft)"
+              stroke="var(--sand)"
               strokeWidth="1.5"
             />
-            <text x="112" y="88" fill="var(--sand)" fontSize="21" fontWeight="700" textAnchor="middle">
-              یک جفت‌باز (bp)
-            </text>
+            <SvgTextFa x="112" y="88" fill="var(--sand)" fontSize="21" fontWeight="700" textAnchor="middle">
+              یک جفت‌باز (<SvgLtr>bp</SvgLtr>)
+            </SvgTextFa>
 
             {/* Top backbone rail (with SSB gap at x=300 and DSB gap at x=510) */}
-            <line x1="60" y1="128" x2="282" y2="128" stroke="var(--ink)" strokeWidth="6" />
-            <line x1="322" y1="128" x2="492" y2="128" stroke="var(--ink)" strokeWidth="6" />
-            <line x1="534" y1="128" x2="920" y2="128" stroke="var(--ink)" strokeWidth="6" />
+            <line x1="60" y1="128" x2="282" y2="128" stroke="var(--ink)" strokeWidth="6" pathLength={100} className="anim-draw" />
+            <line x1="322" y1="128" x2="492" y2="128" stroke="var(--ink)" strokeWidth="6" pathLength={100} className="anim-draw" />
+            <line x1="534" y1="128" x2="920" y2="128" stroke="var(--ink)" strokeWidth="6" pathLength={100} className="anim-draw" />
 
-            {/* Bottom backbone rail (intact at SSB, broken at DSB x=520) */}
-            <line x1="60" y1="252" x2="500" y2="252" stroke="var(--ink)" strokeWidth="6" />
-            <line x1="542" y1="252" x2="920" y2="252" stroke="var(--ink)" strokeWidth="6" />
+            {/* Bottom backbone rail */}
+            <line x1="60" y1="252" x2="500" y2="252" stroke="var(--ink)" strokeWidth="6" pathLength={100} className="anim-draw" />
+            <line x1="542" y1="252" x2="920" y2="252" stroke="var(--ink)" strokeWidth="6" pathLength={100} className="anim-draw" />
 
             {/* Base pair rungs */}
             {[112, 162, 212, 262, 342, 392, 442, 562, 612, 662, 712, 762, 812, 862].map((x) => (
@@ -174,33 +205,34 @@ export function Slide05DnaLanguage({ cue, reducedMotion }: SlideProps) {
             ))}
 
             {/* 1. SSB marker */}
-            <circle cx="302" cy="128" r="14" fill="none" stroke="var(--sage)" strokeWidth="3" strokeDasharray="4 3" />
-            <text x="302" y="64" fill="var(--sage)" fontSize="22" fontWeight="700" textAnchor="middle">
-              شکست تک‌رشته‌ای (SSB)
-            </text>
+            <circle cx="302" cy="128" r="14" fill="none" stroke="var(--sage)" strokeWidth="3" strokeDasharray="4 3" className="anim-pulse" />
+            <SvgTextFa x="302" y="64" fill="var(--sage)" fontSize="22" fontWeight="700" textAnchor="middle">
+              شکست تک‌رشته‌ای (<SvgLtr>SSB</SvgLtr>)
+            </SvgTextFa>
 
             {/* 2. DSB marker */}
             <rect x="488" y="106" width="58" height="168" fill="none" stroke="var(--error)" strokeWidth="2.5" />
-            <text x="517" y="316" fill="var(--error)" fontSize="23" fontWeight="700" textAnchor="middle">
-              شکست دورشته‌ای (DSB)
-            </text>
+            <SvgTextFa x="517" y="316" fill="var(--error)" fontSize="23" fontWeight="700" textAnchor="middle">
+              شکست دو‌رشته‌ای (<SvgLtr>DSB</SvgLtr>)
+            </SvgTextFa>
 
-            {/* 3. Base damage marker (changed rung shape at x=662, intact rails!) */}
+            {/* 3. Base damage marker */}
             <polygon points="662,175 676,190 662,205 648,190" fill="var(--sand)" />
-            <text x="662" y="64" fill="var(--sand)" fontSize="22" fontWeight="700" textAnchor="middle">
+            <SvgTextFa x="662" y="64" fill="var(--sand)" fontSize="22" fontWeight="700" textAnchor="middle">
               آسیب باز (ستون سالم)
-            </text>
+            </SvgTextFa>
 
-            {/* 4. Cluster hint (nearby breaks/base lesions bracketed) */}
+            {/* 4. Cluster hint */}
             <rect x="752" y="102" width="136" height="176" fill="none" stroke="var(--sand)" strokeWidth="2" strokeDasharray="6 4" />
-            <polygon points="812,176 824,190 812,204 800,190" fill="var(--error)" />
-            <circle cx="862" cy="128" r="7" fill="var(--error)" />
-            <text x="820" y="316" fill="var(--sand)" fontSize="21" fontWeight="600" textAnchor="middle">
-              نشانگر مجاورت خوشه‌ای (اسلاید ۷)
-            </text>
+            <polygon points="812,176 824,190 812,204 800,190" fill="var(--error)" className="anim-pulse" />
+            <circle cx="862" cy="128" r="7" fill="var(--error)" className="anim-pulse" />
+            <SvgTextFa x="820" y="316" fill="var(--sand)" fontSize="21" fontWeight="600" textAnchor="middle">
+              مجاورت چند ضایعه (آسیب خوشه‌ای)
+            </SvgTextFa>
           </svg>
 
           <div
+            className="anim-stagger-3"
             style={{
               display: 'flex',
               flexDirection: 'column',
@@ -209,25 +241,17 @@ export function Slide05DnaLanguage({ cue, reducedMotion }: SlideProps) {
               paddingInlineStart: '16px',
             }}
           >
-            <div style={{ fontSize: '23px', color: cue >= 1 ? 'var(--ink)' : 'var(--ink-2)' }}>
+            <div style={{ fontSize: '23px', color: 'var(--ink)' }}>
               اندازه ژنوم با تعداد جفت‌بازها (<Bdi>bp</Bdi>) بیان می‌شود.
             </div>
-            <div
-              style={{
-                fontSize: '25px',
-                fontWeight: 700,
-                color: 'var(--sand)',
-                opacity: cue >= 2 ? 1 : 0.25,
-                transition: 'opacity 300ms var(--ease-calm)',
-              }}
-            >
+            <div style={{ fontSize: '25px', fontWeight: 700, color: 'var(--sand)' }}>
               بازده آسیب: تعداد شکست مورد انتظار به ازای دوز و اندازه ژنوم
             </div>
           </div>
         </div>
       </div>
 
-      <div className="caveat-line">
+      <div className="caveat-line anim-stagger-4">
         مثال‌های بالا ضایعات جایگزین در زبان شمارش مدل‌اند و تصویر میکروسکوپی یا ساختار اتمی واقعی نیستند.
       </div>
     </div>

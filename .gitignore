@@ -1,0 +1,20 @@
+# Dependencies & build artifacts
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+
+# Local environment & QA outputs
+.env*
+qa-screenshots/
+coverage/
+
+# Approved local report PDF — kept locally, excluded from public git
+Biophysics_Group_Report_Final.pdf
+*.pdf
+!public/assets/**/*.pdf
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.log

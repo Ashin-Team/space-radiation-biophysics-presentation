@@ -1,0 +1,32 @@
+{
+  "name": "space-radiation-biophysics-presentation",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "import:assets": "node scripts/import-research-assets.mjs"
+  },
+  "dependencies": {
+    "katex": "0.16.21",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "three": "0.175.0",
+    "vazirmatn": "33.0.3"
+  },
+  "devDependencies": {
+    "@types/katex": "0.16.7",
+    "@types/react": "19.1.2",
+    "@types/react-dom": "19.1.2",
+    "@types/three": "0.175.0",
+    "@vitejs/plugin-react": "4.4.1",
+    "pdfjs-dist": "5.2.133",
+    "playwright-core": "1.52.0",
+    "typescript": "5.8.3",
+    "vite": "6.3.5",
+    "vitest": "3.1.3"
+  }
+}

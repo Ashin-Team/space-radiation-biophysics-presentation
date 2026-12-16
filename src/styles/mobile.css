@@ -1,0 +1,101 @@
+@media (max-width: 767px) {
+  html,
+  body,
+  #root {
+    overflow: auto;
+    height: auto;
+    min-height: 100%;
+  }
+
+  .deck-viewport {
+    width: 100%;
+    height: auto;
+    min-height: 100vh;
+    display: block;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .deck-stage-frame.mobile-reflow {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 100vh;
+    transform: none !important;
+    padding: 16px 16px 86px;
+    overflow: visible;
+  }
+
+  .deck-stage-frame.mobile-reflow .deck-topbar {
+    position: static;
+    height: auto;
+    margin-bottom: 14px;
+    font-size: 14px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .deck-stage-frame.mobile-reflow .deck-stage-content {
+    position: static;
+    gap: 16px;
+  }
+
+  .deck-stage-frame.mobile-reflow .slide-title {
+    font-size: 26px;
+    line-height: 1.35;
+  }
+
+  .deck-stage-frame.mobile-reflow .slide-subtitle {
+    font-size: 17px;
+  }
+
+  .deck-stage-frame.mobile-reflow .takeaway-line,
+  .deck-stage-frame.mobile-reflow .caveat-line {
+    font-size: 15px;
+  }
+
+  .deck-stage-frame.mobile-reflow .slide-grid-2col,
+  .deck-stage-frame.mobile-reflow .slide-grid-3col,
+  .deck-stage-frame.mobile-reflow .slide-split {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+  }
+
+  .deck-stage-frame.mobile-reflow svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .deck-stage-frame.mobile-reflow .evidence-frame {
+    min-height: 240px;
+    max-height: 55vh;
+  }
+
+  .deck-stage-frame.mobile-reflow .data-table th,
+  .deck-stage-frame.mobile-reflow .data-table td {
+    font-size: 13px;
+    padding: 6px 8px;
+  }
+
+  .deck-stage-frame.mobile-reflow .deck-footer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 60px;
+    padding: 0 12px;
+    background: var(--surface);
+    border-top: 1px solid var(--rule-quiet);
+    font-size: 14px;
+  }
+
+  .deck-stage-frame.mobile-reflow .cue-pips,
+  .deck-stage-frame.mobile-reflow .desktop-only-btn {
+    display: none;
+  }
+
+  .deck-stage-frame.mobile-reflow .chrome-btn {
+    padding: 7px 12px;
+    font-size: 14px;
+  }
+}

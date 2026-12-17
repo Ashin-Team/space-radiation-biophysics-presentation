@@ -54,7 +54,6 @@ export interface CoverFrameState {
   dsbSlashOpacity: number;
   repairIn: number;
   morphWaveX: number;
-  mathCurveDraw: number;
   axesOpacity: number;
   coverSlide: number;
   parallaxWeight: number;
@@ -158,7 +157,6 @@ export function evaluateCoverTimeline(rawProgress: number): CoverFrameState {
     smoothstep(0.59, 0.65, p) * (1.0 - smoothstep(0.73, 0.8, p));
   const repairIn = smoothstep(0.6, 0.69, p);
   const morphWaveX = lerp(-9.5, 9.5, smoothstep(0.72, 0.86, p));
-  const mathCurveDraw = smoothstep(0.77, 0.89, p);
   const axesOpacity = smoothstep(0.8, 0.9, p) * 0.36;
 
   const coverSlide = easeOutQuart((p - 0.88) / 0.11);
@@ -201,7 +199,6 @@ export function evaluateCoverTimeline(rawProgress: number): CoverFrameState {
     dsbSlashOpacity,
     repairIn,
     morphWaveX,
-    mathCurveDraw,
     axesOpacity,
     coverSlide,
     parallaxWeight,

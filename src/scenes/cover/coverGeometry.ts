@@ -8,7 +8,6 @@ import {
   buildEntryStreakMaterial,
   buildIonBeamMaterial,
   buildMagnetosphereMaterial,
-  buildMathSplineMaterial,
   buildMorphParticleMaterial,
   buildSepStreamMaterial,
 } from './coverShaders';
@@ -799,8 +798,6 @@ export interface UnifiedMorphBundle {
   dnaTubeMat: THREE.ShaderMaterial;
   dsbSlashMat: THREE.ShaderMaterial;
   dsbFilamentMat: THREE.ShaderMaterial;
-  mathSplineGeo: THREE.TubeGeometry;
-  mathSplineMat: THREE.ShaderMaterial;
   mathAxesMat: THREE.LineBasicMaterial;
   disposables: Array<{ dispose: () => void }>;
 }
@@ -935,9 +932,9 @@ export function buildUnifiedMorphField(
       // Glowing N(t) / N0 curve ridge
       const tH = Math.pow(i / 1099, 1.35) * 48.0;
       const pt = sampleRepair(tH);
-      mx = mapMathX(tH) + (rng() - 0.5) * 0.04;
-      my = mapMathY(pt.totalNorm) + (rng() - 0.5) * 0.05;
-      mz = (rng() - 0.5) * 0.14;
+      mx = mapMathX(tH) + (rng() - 0.5) * 0.025;
+      my = mapMathY(pt.totalNorm) + (rng() - 0.5) * 0.028;
+      mz = (rng() - 0.5) * 0.09;
       mathCol = i % 3 === 0 ? cInk : cSand;
     } else if (i < 3200) {
       // Volumetric golden Burden Integral B(t) = ∫ N(u) du beneath N(t)
@@ -992,7 +989,9 @@ export function buildUnifiedMorphField(
   particleGeo.setAttribute('aRole', new THREE.BufferAttribute(aRole, 1));
 
   const particleMat = buildMorphParticleMaterial(dpr, palette);
-  group.add(new THREE.Points(particleGeo, particleMat));
+  const morphPoints = new THREE.Points(particleGeo, particleMat);
+  morphPoints.frustumCulled = false;
+  group.add(morphPoints);
   disposables.push(particleGeo, particleMat);
 
   // Twin subtle dissolving DNA backbone ribbons
@@ -1051,20 +1050,6 @@ export function buildUnifiedMorphField(
   group.add(new THREE.LineSegments(dsbFilGeo, dsbFilMat));
   disposables.push(dsbFilGeo, dsbFilMat);
 
-  // Progressive 3D N(t)/N0 curve spline from locked data
-  const splinePts: THREE.Vector3[] = [];
-  const splineSamples = 96;
-  for (let i = 0; i <= splineSamples; i++) {
-    const tH = (i / splineSamples) * 48.0;
-    const pt = sampleRepair(tH);
-    splinePts.push(new THREE.Vector3(mapMathX(tH), mapMathY(pt.totalNorm), 0.04));
-  }
-  const mathCurve = new THREE.CatmullRomCurve3(splinePts);
-  const mathSplineGeo = new THREE.TubeGeometry(mathCurve, 120, 0.046, 8, false);
-  const mathSplineMat = buildMathSplineMaterial(palette);
-  group.add(new THREE.Mesh(mathSplineGeo, mathSplineMat));
-  disposables.push(mathSplineGeo, mathSplineMat);
-
   // Minimal hairline 3D axes + subtle ticks
   const axVerts: number[] = [
     // X axis (t: 0..48 h)
@@ -1100,8 +1085,6 @@ export function buildUnifiedMorphField(
     dnaTubeMat,
     dsbSlashMat,
     dsbFilamentMat: dsbFilMat,
-    mathSplineGeo,
-    mathSplineMat,
     mathAxesMat,
     disposables,
   };

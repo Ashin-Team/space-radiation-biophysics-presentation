@@ -76,8 +76,6 @@ export class CoverCinemaScene {
   private readonly dnaTubeMat: THREE.ShaderMaterial;
   private readonly dsbSlashMat: THREE.ShaderMaterial;
   private readonly dsbFilamentMat: THREE.ShaderMaterial;
-  private readonly mathSplineGeo: THREE.TubeGeometry;
-  private readonly mathSplineMat: THREE.ShaderMaterial;
   private readonly mathAxesMat: THREE.LineBasicMaterial;
   private readonly emWaveMats: THREE.ShaderMaterial[] = [];
 
@@ -219,7 +217,9 @@ export class CoverCinemaScene {
     // 5. Sculptural 4,800-pt Human Upper-Body Cloud + Penetrating Fe Track + Chest Impact Bloom
     const humanGeo = buildHumanPointCloud(4800);
     this.humanMat = buildHumanParticleMaterial(dpr, palette);
-    this.humanGroup.add(new THREE.Points(humanGeo, this.humanMat));
+    const humanPoints = new THREE.Points(humanGeo, this.humanMat);
+    humanPoints.frustumCulled = false;
+    this.humanGroup.add(humanPoints);
 
     const humanBeam = buildHumanPenetrationBeam(palette);
     this.humanBeamGeo = humanBeam.geometry;
@@ -256,8 +256,6 @@ export class CoverCinemaScene {
     this.dnaTubeMat = morph.dnaTubeMat;
     this.dsbSlashMat = morph.dsbSlashMat;
     this.dsbFilamentMat = morph.dsbFilamentMat;
-    this.mathSplineGeo = morph.mathSplineGeo;
-    this.mathSplineMat = morph.mathSplineMat;
     this.mathAxesMat = morph.mathAxesMat;
     this.bioMathGroup.add(morph.group);
     this.scene.add(this.bioMathGroup);
@@ -458,11 +456,6 @@ export class CoverCinemaScene {
       this.dsbSlashMat.uniforms.uOpacity.value = s.dsbSlashOpacity;
       this.dsbFilamentMat.uniforms.uOpacity.value = s.dsbSlashOpacity * 0.78;
 
-      const splineIdx = this.mathSplineGeo.index ? this.mathSplineGeo.index.count : 0;
-      this.mathSplineGeo.setDrawRange(0, Math.floor(s.mathCurveDraw * splineIdx));
-      this.mathSplineMat.uniforms.uTime.value = this.elapsedClock;
-      this.mathSplineMat.uniforms.uOpacity.value =
-        s.bioMathOpacity * s.mathCurveDraw * this.smoothHoverMorph;
       this.mathAxesMat.opacity = s.axesOpacity * this.smoothHoverMorph;
 
       this.bioMathGroup.position.set(-4.35 * s.coverSlide, 0.28 * s.coverSlide, 0);
@@ -552,7 +545,6 @@ export class CoverCinemaScene {
       this.dnaTubeMat,
       this.dsbSlashMat,
       this.dsbFilamentMat,
-      this.mathSplineMat,
       ...this.emWaveMats,
     ]) {
       mat.blending = blend;
@@ -610,8 +602,6 @@ export class CoverCinemaScene {
     this.dsbSlashMat.uniforms.uCoreColor.value.set(p.ink);
     this.dsbSlashMat.uniforms.uEdgeColor.value.set(p.ember);
     this.dsbFilamentMat.uniforms.uColor.value.set(p.sand);
-    this.mathSplineMat.uniforms.uCoreColor.value.set(p.ink);
-    this.mathSplineMat.uniforms.uEdgeColor.value.set(p.sand);
     this.mathAxesMat.color.set(p.ink);
   }
 

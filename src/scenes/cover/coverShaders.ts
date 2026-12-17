@@ -69,7 +69,7 @@ void main() {
   float twinkle = 0.72 + 0.28 * sin(uTime * (0.9 + fract(aSeed * 1.7) * 1.4) + aSeed * 6.28318);
   vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
   float dist = max(-mvPos.z, 1.0);
-  float depthFade = smoothstep(130.0, 22.0, dist);
+  float depthFade = 1.0 - smoothstep(22.0, 130.0, dist);
   vAlpha = twinkle * (0.38 + 0.55 * depthFade);
   gl_PointSize = clamp((aSize * 88.0 * uPixelRatio) / dist, 1.1, 7.5);
   gl_Position = projectionMatrix * mvPos;
@@ -88,12 +88,12 @@ void main() {
   float r = length(uv);
   if (r > 0.5) discard;
 
-  float core = smoothstep(0.50, 0.05, r);
+  float core = 1.0 - smoothstep(0.05, 0.50, r);
   float halo = exp(-r * r * 16.0);
   vec3 darkCol = vColor;
   vec3 lightCol = vec3(0.32, 0.34, 0.30);
   vec3 finalCol = mix(darkCol, lightCol, uLightMode);
-  float shape = mix(core * 0.55 + halo * 0.65, smoothstep(0.50, 0.16, r) * 0.42, uLightMode);
+  float shape = mix(core * 0.55 + halo * 0.65, (1.0 - smoothstep(0.16, 0.50, r)) * 0.42, uLightMode);
   float alpha = shape * vAlpha * uOpacity;
   if (alpha < 0.006) discard;
   gl_FragColor = vec4(finalCol, alpha);
@@ -157,8 +157,8 @@ void main() {
   vec3 V = normalize(vViewDir);
   vec3 sunDir = normalize(vec3(-0.78, 0.52, 0.42));
 
-  float ndotv = max(dot(N, V), 0.0);
-  float fresnel = pow(1.0 - ndotv, 2.85);
+  float ndotv = clamp(dot(N, V), 0.0, 1.0);
+  float fresnel = pow(max(1.0 - ndotv, 0.0001), 2.85);
   float terminator = smoothstep(-0.22, 0.82, dot(N, sunDir));
 
   float clouds = smoothstep(0.46, 0.84, fbmClouds(vLocalPos * 0.42, uTime));
@@ -169,7 +169,7 @@ void main() {
   vec3 surface = mix(nightCol, dayCol, terminator);
 
   vec3 atmo = uRimColor * (fresnel * (0.55 + 0.75 * terminator) + clouds * terminator * 0.22);
-  vec3 cusp = uSunWarmColor * pow(fresnel, 4.2) * terminator * 0.55;
+  vec3 cusp = uSunWarmColor * pow(max(fresnel, 0.0001), 4.2) * terminator * 0.55;
 
   float poleBand = smoothstep(0.76, 0.92, abs(normalize(vLocalPos).y)) * (1.0 - smoothstep(0.92, 0.99, abs(normalize(vLocalPos).y)));
   float auroraWave = 0.5 + 0.5 * sin(atan(vLocalPos.z, vLocalPos.x) * 6.0 + uTime * 1.6);
@@ -230,8 +230,10 @@ varying float vU;
 varying float vShell;
 
 void main() {
-  float poleFade = sin(vU * 3.14159265);
-  float flow = pow(0.5 + 0.5 * sin(vU * 14.0 - uTime * 1.8 + vShell * 4.5), 4.0);
+  float poleFade = max(0.0, sin(vU * 3.14159265));
+  float fBase = max(0.0, 0.5 + 0.5 * sin(vU * 14.0 - uTime * 1.8 + vShell * 4.5));
+  float fSq = fBase * fBase;
+  float flow = fSq * fSq;
   vec3 col = mix(uColor, uPulseColor, flow * 0.45);
   float alpha = (0.28 + 0.72 * flow) * poleFade * uOpacity;
   if (alpha < 0.008) discard;
@@ -389,7 +391,7 @@ varying vec2 vUv;
 
 void main() {
   float radial = abs(vUv.y - 0.5) * 2.0;
-  float core = smoothstep(1.0, 0.15, radial);
+  float core = 1.0 - smoothstep(0.15, 1.0, radial);
   float pulse = 0.80 + 0.20 * sin(vUv.x * 40.0 - uTime * 20.0);
   float tailFade = smoothstep(0.0, 0.12, vUv.x);
   vec3 col = mix(uEdgeColor, uCoreColor, core * 0.85);
@@ -590,8 +592,8 @@ void main() {
   float r = length(gl_PointCoord - vec2(0.5));
   if (r > 0.5) discard;
 
-  float sharp = smoothstep(0.50, 0.08, r);
-  float bokeh = smoothstep(0.50, 0.24, r) * (0.45 + 0.55 * smoothstep(0.18, 0.44, r));
+  float sharp = 1.0 - smoothstep(0.08, 0.50, r);
+  float bokeh = (1.0 - smoothstep(0.24, 0.50, r)) * (0.45 + 0.55 * smoothstep(0.18, 0.44, r));
   float disc = mix(sharp, bokeh, vBokehSoft);
 
   vec3 col = mix(vColor, vColor * 0.42, uLightMode);
@@ -652,8 +654,9 @@ uniform float uRipple;
 varying float vPolar;
 
 void main() {
-  float rim = pow(vPolar, 2.35);
-  float ring = exp(-pow((vPolar - uRipple) / 0.09, 2.0)) * (1.0 - smoothstep(0.85, 1.0, uRipple));
+  float rim = pow(max(vPolar, 0.0001), 2.35);
+  float ringD = (vPolar - uRipple) / 0.09;
+  float ring = exp(-(ringD * ringD)) * (1.0 - smoothstep(0.85, 1.0, uRipple));
   vec3 col = mix(uColor, uHighlightColor, ring * 0.75);
   float alpha = (rim * 0.48 + ring * 0.42) * uOpacity;
   if (alpha < 0.008) discard;
@@ -751,14 +754,14 @@ void main() {
   float livingWave = sin(uTime * 1.45 - aMathPos.x * 0.65 + aSeed * 0.15) * 0.055 * localMorph;
   vec3 mathPos = aMathPos + vec3(0.0, livingWave, 0.0);
 
-  float midEnv = sin(localMorph * 3.14159265);
+  float midEnv = max(0.0, sin(localMorph * 3.14159265));
   vec3 curlDisp = cheapCurl(bioRot * 0.32 + vec3(aSeed), uTime * 0.9) * 0.90 * midEnv;
   vec3 midPt = mix(bioRot, mathPos, 0.5) + aCtrlOffset + curlDisp;
   vec3 ctrl1 = mix(bioRot, midPt, 0.65);
   vec3 ctrl2 = mix(midPt, mathPos, 0.35);
   vec3 finalPos = cubicBezier(bioRot, ctrl1, ctrl2, mathPos, localMorph);
 
-  vFlash = pow(midEnv, 1.5);
+  vFlash = midEnv * sqrt(midEnv);
 
   vec3 col = mix(aDnaColor, aMathColor, localMorph);
   float trackShimmer = uHoverTrackGlow * (0.5 + 0.5 * sin(finalPos.x * 1.8 - uTime * 4.2));
@@ -791,14 +794,14 @@ void main() {
   float r = length(uv);
   if (r > 0.5) discard;
 
-  float core = smoothstep(0.50, 0.06, r);
+  float core = 1.0 - smoothstep(0.06, 0.50, r);
   float halo = exp(-r * r * 14.5);
 
   vec3 darkCol = vColor + vec3(0.22, 0.18, 0.12) * (core * 0.45 + vFlash * 0.35);
   vec3 lightTint = mix(vColor * 0.44, vColor * 0.62, core);
   vec3 finalCol = mix(darkCol, lightTint, uLightMode);
 
-  float shapeAlpha = mix(core * 0.52 + halo * 0.78, smoothstep(0.50, 0.14, r) * 0.92, uLightMode);
+  float shapeAlpha = mix(core * 0.52 + halo * 0.78, (1.0 - smoothstep(0.14, 0.50, r)) * 0.92, uLightMode);
   float alpha = shapeAlpha * vAlpha * uOpacity;
   if (alpha < 0.008) discard;
 
@@ -843,7 +846,7 @@ varying vec2 vUv;
 void main() {
   vLocalX = position.x;
   vUv = uv;
-  float breakProx = smoothstep(1.35, 0.0, abs(position.x));
+  float breakProx = 1.0 - smoothstep(0.0, 1.35, abs(position.x));
   float sgn = position.x >= 0.0 ? 1.0 : -1.0;
   vec3 p = position + vec3(sgn * (0.45 + breakProx * 0.95) * breakProx * uBreakAmt, 0.0, 0.0);
 
@@ -871,7 +874,7 @@ void main() {
   float vis = 1.0 - clamp(waveHide * uHoverMorph, 0.0, 1.0);
   if (vis < 0.01) discard;
 
-  float emberGlow = smoothstep(1.25, 0.45, abs(vLocalX)) * uBreakAmt;
+  float emberGlow = (1.0 - smoothstep(0.45, 1.25, abs(vLocalX))) * uBreakAmt;
   vec3 col = mix(uColor, uEmberColor, emberGlow * 0.85);
   float edge = 0.65 + 0.35 * sin(vUv.y * 3.14159265);
   gl_FragColor = vec4(col, vis * edge * uOpacity);
@@ -890,52 +893,6 @@ export function buildDnaRibbonMaterial(palette: CoverThemePalette): THREE.Shader
       uOpacity: { value: 0.3 },
       uColor: { value: new THREE.Color(palette.sage) },
       uEmberColor: { value: new THREE.Color(palette.ember) },
-    },
-    transparent: true,
-    depthWrite: false,
-    blending: palette.lightModeFloat > 0.5 ? THREE.NormalBlending : THREE.AdditiveBlending,
-  });
-}
-
-// ==================== MATH SPLINE N(t) CURVE ====================
-
-const MATH_SPLINE_VERT = /* glsl */ `
-varying vec2 vUv;
-
-void main() {
-  vUv = uv;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-}
-`;
-
-const MATH_SPLINE_FRAG = /* glsl */ `
-uniform float uTime;
-uniform float uOpacity;
-uniform vec3 uCoreColor;
-uniform vec3 uEdgeColor;
-
-varying vec2 vUv;
-
-void main() {
-  float shimmer = 0.84 + 0.16 * sin(vUv.x * 18.0 - uTime * 3.2);
-  float radial = abs(vUv.y - 0.5) * 2.0;
-  float core = smoothstep(1.0, 0.1, radial);
-  vec3 col = mix(uEdgeColor, uCoreColor, core * 0.72);
-  float alpha = uOpacity * shimmer * (0.58 + 0.42 * core);
-  if (alpha < 0.008) discard;
-  gl_FragColor = vec4(col, alpha);
-}
-`;
-
-export function buildMathSplineMaterial(palette: CoverThemePalette): THREE.ShaderMaterial {
-  return new THREE.ShaderMaterial({
-    vertexShader: MATH_SPLINE_VERT,
-    fragmentShader: MATH_SPLINE_FRAG,
-    uniforms: {
-      uTime: { value: 0.0 },
-      uOpacity: { value: 0.0 },
-      uCoreColor: { value: new THREE.Color(palette.ink) },
-      uEdgeColor: { value: new THREE.Color(palette.sand) },
     },
     transparent: true,
     depthWrite: false,

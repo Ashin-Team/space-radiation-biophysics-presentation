@@ -126,7 +126,10 @@ export function Slide10KineticScore({ resetToken }: SlideProps) {
                 lineHeight: 1.55,
               }}
             >
-              <strong style={{ color: 'var(--sage)' }}>مشاهده مکمل Asaithamby:</strong> حدود <Bdi>70%</Bdi> کانون‌های سه‌نشانگری <Bdi>Fe</Bdi> و حدود{' '}
+              <strong style={{ color: 'var(--sage)' }}>
+                مشاهده مکمل <Bdi>Asaithamby</Bdi>{':\u200F'}
+              </strong>{' '}
+              حدود <Bdi>70%</Bdi> کانون‌های سه‌نشانگری <Bdi>Fe</Bdi> و حدود{' '}
               <Bdi>27%</Bdi> نمونه متناظر <Bdi>Si</Bdi> در مؤلفه آهسته برازش قرار گرفتند (مربوط به زیرمجموعه کانون‌های سنجیده‌شده، نه احتمال عمومی هر ضایعه).
             </div>
           </div>

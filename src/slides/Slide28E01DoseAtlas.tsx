@@ -176,7 +176,7 @@ export function Slide28E01DoseAtlas({ resetToken }: SlideProps) {
           {/* Linked dose readout strip */}
           <div style={{ border: '1px solid var(--rule-strong)', background: 'var(--surface)', padding: '10px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
             <div style={{ fontSize: '19px', fontWeight: 700, color: selectedDose === 1.0 || selectedDose === 2.0 ? 'var(--error)' : 'var(--sand)' }}>
-              <Bdi>D = {selectedDose} Gy</Bdi>:{' '}
+              <Bdi>D = {selectedDose} Gy</Bdi>{':\u200F '}
               {selectedDose === 1.0 || selectedDose === 2.0
                 ? 'پیش‌بینی نظری (نقطه تجربی موجود نیست)'
                 : 'مقایسه با نقاط گسسته Pitcher'}

@@ -5,12 +5,12 @@ import { SvgTextFa, SvgTextLtr } from '../components/SvgText';
 import type { SlideProps } from './types';
 
 const OUT_OF_RANGE_CONDITIONS = [
-  { cell: 'IMR-90', ion: 'H', dose: '0.5 Gy', obs: '21.1%', status: 'بزرگ‌تر از 14.29 h (خارج از سقف)' },
-  { cell: 'IMR-90', ion: 'H', dose: '4.0 Gy', obs: '61.5%', status: 'بزرگ‌تر از 14.29 h (خارج از سقف)' },
-  { cell: 'HDF', ion: 'H', dose: '0.5 Gy', obs: '38.0%', status: 'بزرگ‌تر از 14.29 h (خارج از سقف)' },
-  { cell: 'HDF', ion: 'H', dose: '4.0 Gy', obs: '64.5%', status: 'بزرگ‌تر از 14.29 h (خارج از سقف)' },
-  { cell: 'HDF', ion: 'Fe', dose: '0.5 Gy', obs: '62.5%', status: 'بزرگ‌تر از 14.29 h (خارج از سقف)' },
-  { cell: 'HDF', ion: 'Fe', dose: '4.0 Gy', obs: '75.3%', status: 'بزرگ‌تر از 14.29 h (خارج از سقف)' },
+  { cell: 'IMR-90', ion: 'H', dose: '0.5 Gy', obs: '21.1%', limit: '14.29 h' },
+  { cell: 'IMR-90', ion: 'H', dose: '4.0 Gy', obs: '61.5%', limit: '14.29 h' },
+  { cell: 'HDF', ion: 'H', dose: '0.5 Gy', obs: '38.0%', limit: '14.29 h' },
+  { cell: 'HDF', ion: 'H', dose: '4.0 Gy', obs: '64.5%', limit: '14.29 h' },
+  { cell: 'HDF', ion: 'Fe', dose: '0.5 Gy', obs: '62.5%', limit: '14.29 h' },
+  { cell: 'HDF', ion: 'Fe', dose: '4.0 Gy', obs: '75.3%', limit: '14.29 h' },
 ];
 
 export function Slide33ClosingProof(_props: SlideProps) {
@@ -85,7 +85,9 @@ export function Slide33ClosingProof(_props: SlideProps) {
                   <td><Bdi>{c.ion}</Bdi></td>
                   <td><Bdi>{c.dose}</Bdi></td>
                   <td className="num-tabular"><Bdi>{c.obs}</Bdi></td>
-                  <td style={{ color: 'var(--error)', fontSize: '15px' }}>{c.status}</td>
+                  <td style={{ color: 'var(--error)', fontSize: '15px' }}>
+                    بزرگ‌تر از <Bdi>{c.limit}</Bdi> (خارج از سقف)
+                  </td>
                 </tr>
               ))}
             </tbody>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { EpistemicKind } from '../data/assetManifest';
 import { resolveAssetUrl } from '../utils/formatFa';
 import { EpistemicTag } from './EpistemicTag';
@@ -19,7 +19,7 @@ interface EvidencePlateProps {
   epistemicKind: EpistemicKind;
   sourceLabelFa: string;
   roi?: RoiBox | null;
-  captionFa?: string;
+  captionFa?: ReactNode;
   className?: string;
   darkPlate?: boolean;
 }

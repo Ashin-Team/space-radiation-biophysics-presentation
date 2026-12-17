@@ -97,7 +97,12 @@ export function Slide09ArchivePlate({ resetToken }: SlideProps) {
           epistemicKind="empirical"
           sourceLabelFa="Asaithamby et al., 2011 — پنل هم‌مکانی S1A (HT1080، 1 Gy)"
           roi={current.roi}
-          captionFa="HT1080 پس از ۱ Gy؛ ردیف‌های Mock، ۱۰ دقیقه، ۳۰ دقیقه و ۲۴ ساعت برای Si و Fe."
+          captionFa={
+            <>
+              <Bdi>HT1080</Bdi> پس از <Bdi>1 Gy</Bdi>؛ ردیف‌های <Bdi>Mock</Bdi>، ۱۰ دقیقه، ۳۰ دقیقه و ۲۴ ساعت برای{' '}
+              <Bdi>Si</Bdi> و <Bdi>Fe</Bdi>.
+            </>
+          }
           className="anim-stagger-1"
         />
 

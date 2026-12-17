@@ -38,14 +38,17 @@ export interface CoverCinemaOptions {
   initialTheme: 'dark' | 'light';
   reducedMotion: boolean;
   onSnapshot: (snap: CoverPlaybackSnapshot) => void;
+  onContextLost?: () => void;
 }
 
 export class CoverCinemaScene {
+  private readonly canvas: HTMLCanvasElement;
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene: THREE.Scene;
   private readonly camera: THREE.PerspectiveCamera;
   private readonly fog: THREE.FogExp2;
   private readonly onSnapshot: (snap: CoverPlaybackSnapshot) => void;
+  private readonly onContextLost?: () => void;
   private readonly disposables: Array<{ dispose: () => void }> = [];
 
   private readonly starPoints: THREE.Points;
@@ -91,7 +94,12 @@ export class CoverCinemaScene {
   private isPlaying = true;
   private isDisposed = false;
   private isTabHidden = false;
+  private isContextLost = false;
+  private contextLostTimerId: number | null = null;
   private theme: 'dark' | 'light';
+  private viewportWidth = 1920;
+  private viewportHeight = 1080;
+  private currentDpr = 1;
 
   private pointerX = 0;
   private pointerY = 0;
@@ -100,6 +108,7 @@ export class CoverCinemaScene {
   private hoveredChapter: 1 | 2 | 3 | null = null;
   private smoothHoverMorph = 1.0;
   private smoothHoverTrack = 0.0;
+  private smoothHoverMath = 0.0;
 
   private readonly tmpVecA = new THREE.Vector3();
   private readonly tmpLook = new THREE.Vector3();
@@ -120,8 +129,81 @@ export class CoverCinemaScene {
     }
   };
 
+  private readonly handleContextLost = (event: Event) => {
+    event.preventDefault();
+    if (this.isDisposed) return;
+    this.isContextLost = true;
+    this.isPlaying = false;
+    this.emitSnapshotIfChanged(evaluateCoverTimeline(this.progress));
+    if (this.contextLostTimerId !== null) {
+      window.clearTimeout(this.contextLostTimerId);
+    }
+    this.contextLostTimerId = window.setTimeout(() => {
+      this.contextLostTimerId = null;
+      if (!this.isDisposed && this.isContextLost) {
+        this.onContextLost?.();
+      }
+    }, 1500);
+  };
+
+  private readonly handleContextRestored = () => {
+    if (this.contextLostTimerId !== null) {
+      window.clearTimeout(this.contextLostTimerId);
+      this.contextLostTimerId = null;
+    }
+    if (this.isDisposed) return;
+    this.isContextLost = false;
+    this.lastNow = performance.now();
+    this.applyThemeUniforms();
+    this.syncViewportSize(
+      this.canvas.clientWidth || this.viewportWidth,
+      this.canvas.clientHeight || this.viewportHeight,
+      true
+    );
+    this.renderSingleFrame(0);
+  };
+
+  private createResilientRenderer(canvas: HTMLCanvasElement): THREE.WebGLRenderer {
+    const attempts: THREE.WebGLRendererParameters[] = [
+      {
+        canvas,
+        antialias: true,
+        alpha: false,
+        powerPreference: 'high-performance',
+      },
+      {
+        canvas,
+        antialias: false,
+        alpha: false,
+        powerPreference: 'default',
+      },
+    ];
+
+    for (const params of attempts) {
+      let candidate: THREE.WebGLRenderer | null = null;
+      try {
+        candidate = new THREE.WebGLRenderer(params);
+        const gl = candidate.getContext();
+        if (gl && !gl.isContextLost()) {
+          return candidate;
+        }
+        candidate.dispose();
+      } catch {
+        try {
+          candidate?.dispose();
+        } catch {
+          // ignore cleanup failure on partial context
+        }
+      }
+    }
+
+    throw new Error('WebGL context unavailable');
+  }
+
   constructor(opts: CoverCinemaOptions) {
+    this.canvas = opts.canvas;
     this.onSnapshot = opts.onSnapshot;
+    this.onContextLost = opts.onContextLost;
     this.theme = opts.initialTheme;
     this.progress = opts.reducedMotion ? 1.0 : 0.0;
     this.isPlaying = !opts.reducedMotion;
@@ -133,19 +215,10 @@ export class CoverCinemaScene {
     };
 
     const palette = this.getPalette();
-    this.renderer = new THREE.WebGLRenderer({
-      canvas: opts.canvas,
-      antialias: true,
-      alpha: false,
-      powerPreference: 'high-performance',
-    });
-    const gl = this.renderer.getContext();
-    if (!gl) {
-      this.renderer.dispose();
-      throw new Error('WebGL context unavailable');
-    }
+    this.renderer = this.createResilientRenderer(opts.canvas);
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.currentDpr = dpr;
     this.renderer.setPixelRatio(dpr);
     this.renderer.setClearColor(palette.clearHex, 1);
 
@@ -153,8 +226,10 @@ export class CoverCinemaScene {
     this.fog = new THREE.FogExp2(palette.fogHex, 0.013);
     this.scene.fog = this.fog;
 
-    const width = Math.max(opts.canvas.clientWidth || 1920, 320);
-    const height = Math.max(opts.canvas.clientHeight || 1080, 240);
+    const width = Math.max(Math.round(opts.canvas.clientWidth || 1920), 320);
+    const height = Math.max(Math.round(opts.canvas.clientHeight || 1080), 240);
+    this.viewportWidth = width;
+    this.viewportHeight = height;
     this.renderer.setSize(width, height, false);
     this.camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 240);
 
@@ -270,6 +345,8 @@ export class CoverCinemaScene {
     this.applyThemeUniforms();
     window.addEventListener('mousemove', this.handleMouseMove, { passive: true });
     document.addEventListener('visibilitychange', this.handleVisibility);
+    this.canvas.addEventListener('webglcontextlost', this.handleContextLost, false);
+    this.canvas.addEventListener('webglcontextrestored', this.handleContextRestored, false);
 
     this.lastNow = performance.now();
     this.renderSingleFrame(0);
@@ -302,7 +379,7 @@ export class CoverCinemaScene {
   private readonly tick = (now: number) => {
     if (this.isDisposed) return;
     this.rafId = requestAnimationFrame(this.tick);
-    if (this.isTabHidden) return;
+    if (this.isTabHidden || this.isContextLost) return;
 
     const dt = Math.min(Math.max((now - this.lastNow) / 1000, 0), 0.05);
     this.lastNow = now;
@@ -310,6 +387,7 @@ export class CoverCinemaScene {
   };
 
   private renderSingleFrame(dt: number): void {
+    if (this.isContextLost) return;
     this.elapsedClock += dt;
 
     if (this.isPlaying) {
@@ -330,8 +408,11 @@ export class CoverCinemaScene {
       s.showCoverOverlay && this.hoveredChapter === 2 ? 0.58 : 1.0;
     const targetHoverTrack =
       s.showCoverOverlay && this.hoveredChapter === 1 ? 1.0 : 0.0;
+    const targetHoverMath =
+      s.showCoverOverlay && this.hoveredChapter === 3 ? 1.0 : 0.0;
     this.smoothHoverMorph = lerp(this.smoothHoverMorph, targetHoverMorph, 0.06);
     this.smoothHoverTrack = lerp(this.smoothHoverTrack, targetHoverTrack, 0.07);
+    this.smoothHoverMath = lerp(this.smoothHoverMath, targetHoverMath, 0.07);
 
     // Starfield
     this.starMat.uniforms.uTime.value = this.elapsedClock;
@@ -371,12 +452,15 @@ export class CoverCinemaScene {
 
       this.sepStreamMat.uniforms.uTime.value = this.elapsedClock;
       this.sepStreamMat.uniforms.uOpacity.value = s.radiationFieldOpacity * 0.78;
+      if (this.sepHeads.length > 0) {
+        (this.sepHeads[0].sprite.material as THREE.SpriteMaterial).opacity =
+          s.radiationFieldOpacity * 0.85;
+      }
       for (let i = 0; i < this.sepHeads.length; i++) {
         const h = this.sepHeads[i];
         const u = (this.elapsedClock * h.speed + h.phase) % 1.0;
         h.curve.getPoint(u, this.tmpVecA);
         h.sprite.position.copy(this.tmpVecA);
-        (h.sprite.material as THREE.SpriteMaterial).opacity = s.radiationFieldOpacity * 0.85;
       }
 
       this.siMat.opacity = s.radiationFieldOpacity * 0.44;
@@ -456,18 +540,26 @@ export class CoverCinemaScene {
       this.dsbSlashMat.uniforms.uOpacity.value = s.dsbSlashOpacity;
       this.dsbFilamentMat.uniforms.uOpacity.value = s.dsbSlashOpacity * 0.78;
 
-      this.mathAxesMat.opacity = s.axesOpacity * this.smoothHoverMorph;
+      this.mathAxesMat.opacity = Math.min(
+        1,
+        s.axesOpacity * this.smoothHoverMorph * (1 + 0.45 * this.smoothHoverMath)
+      );
 
       this.bioMathGroup.position.set(-4.35 * s.coverSlide, 0.28 * s.coverSlide, 0);
-      this.bioMathGroup.scale.setScalar(lerp(1.0, 0.88, s.coverSlide));
+      this.bioMathGroup.scale.setScalar(
+        lerp(1.0, 0.88, s.coverSlide) * (1 + 0.035 * this.smoothHoverMath)
+      );
       this.bioMathGroup.rotation.y =
-        lerp(0, -0.22, s.coverSlide) + this.smoothPtrX * 0.12 * s.parallaxWeight;
+        lerp(lerp(0, -0.22, s.coverSlide), -0.08, this.smoothHoverMath) +
+        this.smoothPtrX * 0.12 * s.parallaxWeight;
       this.bioMathGroup.rotation.x =
         lerp(0, 0.05, s.coverSlide) + this.smoothPtrY * 0.07 * s.parallaxWeight;
     }
 
-    this.camera.fov = s.camFov;
-    this.camera.updateProjectionMatrix();
+    if (Math.abs(this.camera.fov - s.camFov) > 1e-4) {
+      this.camera.fov = s.camFov;
+      this.camera.updateProjectionMatrix();
+    }
     this.camera.position.set(
       s.camPos[0] + this.smoothPtrX * 0.45 * s.parallaxWeight,
       s.camPos[1] - this.smoothPtrY * 0.28 * s.parallaxWeight,
@@ -516,12 +608,33 @@ export class CoverCinemaScene {
     this.hoveredChapter = chapter;
   }
 
-  public resize(width: number, height: number): void {
-    const w = Math.max(width, 320);
-    const h = Math.max(height, 240);
+  private syncViewportSize(width: number, height: number, force = false): void {
+    const w = Math.max(Math.round(width), 320);
+    const h = Math.max(Math.round(height), 240);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const sizeChanged = w !== this.viewportWidth || h !== this.viewportHeight;
+    const dprChanged = Math.abs(dpr - this.currentDpr) > 1e-4;
+    if (!force && !sizeChanged && !dprChanged) return;
+
+    this.viewportWidth = w;
+    this.viewportHeight = h;
+
+    if (dprChanged || force) {
+      this.currentDpr = dpr;
+      this.renderer.setPixelRatio(dpr);
+      this.starMat.uniforms.uPixelRatio.value = dpr;
+      this.humanMat.uniforms.uPixelRatio.value = dpr;
+      this.morphMat.uniforms.uPixelRatio.value = dpr;
+    }
+
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h, false);
+  }
+
+  public resize(width: number, height: number): void {
+    this.syncViewportSize(width, height, false);
   }
 
   private applyThemeUniforms(): void {
@@ -608,8 +721,14 @@ export class CoverCinemaScene {
   public dispose(): void {
     this.isDisposed = true;
     cancelAnimationFrame(this.rafId);
+    if (this.contextLostTimerId !== null) {
+      window.clearTimeout(this.contextLostTimerId);
+      this.contextLostTimerId = null;
+    }
     window.removeEventListener('mousemove', this.handleMouseMove);
     document.removeEventListener('visibilitychange', this.handleVisibility);
+    this.canvas.removeEventListener('webglcontextlost', this.handleContextLost, false);
+    this.canvas.removeEventListener('webglcontextrestored', this.handleContextRestored, false);
     for (const d of this.disposables) {
       d.dispose();
     }

@@ -84,7 +84,7 @@ export const CITATIONS: Record<string, CitationItem> = {
     id: 'A8_V4Model',
     shortLabel: '[8] مستندات و خروجی‌های V4 Rev. 2',
     authorsYear: 'پروژه مدل مرجع V4 Rev. 2',
-    title: 'MODEL_V4.md, PHASE_3_REPORT.md و خروجی‌های ثبت‌شده آزمایش‌های E01–E05',
+    title: 'MODEL_V4.md, PHASE_3_REPORT.md, PHASE_4_REPORT.md و خروجی‌های ثبت‌شده آزمایش‌های E01–E05',
     journal: 'مخزن مدل مرجع پروژه بیوفیزیک (فقط-خواندنی)',
     reportRole: 'قرارداد ریاضی ثابت V4 Rev. 2 و فایل‌های ثبت‌شده CSV/SVG در results/phase3/.',
   },

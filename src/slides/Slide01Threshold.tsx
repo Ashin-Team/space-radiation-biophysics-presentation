@@ -12,8 +12,18 @@ import type { SlideProps } from './types';
 
 function isWebGlDisabledByQuery(): boolean {
   if (typeof window === 'undefined') return true;
-  const params = new URLSearchParams(window.location.search);
-  return params.get('nowebgl') === '1' || params.get('webgl') === '0';
+  const searchParams = new URLSearchParams(window.location.search);
+  if (searchParams.get('nowebgl') === '1' || searchParams.get('webgl') === '0') {
+    return true;
+  }
+  const hashQueryIndex = window.location.hash.indexOf('?');
+  if (hashQueryIndex !== -1) {
+    const hashParams = new URLSearchParams(window.location.hash.slice(hashQueryIndex + 1));
+    if (hashParams.get('nowebgl') === '1' || hashParams.get('webgl') === '0') {
+      return true;
+    }
+  }
+  return false;
 }
 
 const CHAPTER_CARDS: ReadonlyArray<{
@@ -190,6 +200,17 @@ export function Slide01Threshold({
         initialTheme: resolveDomTheme(),
         reducedMotion,
         onSnapshot: (next) => setSnap(next),
+        onContextLost: () => {
+          controllerRef.current?.dispose();
+          controllerRef.current = null;
+          setWebglDisabled(true);
+          setSnap({
+            isPlaying: false,
+            showCoverOverlay: true,
+            showMathWhisper: false,
+            activeCaptionIndex: null,
+          });
+        },
       });
     } catch {
       setWebglDisabled(true);
@@ -213,6 +234,14 @@ export function Slide01Threshold({
     };
     window.addEventListener('resize', handleResize);
 
+    let resizeObserver: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(() => {
+        handleResize();
+      });
+      resizeObserver.observe(canvas.parentElement ?? canvas);
+    }
+
     const observer = new MutationObserver(() => {
       controllerRef.current?.setTheme(resolveDomTheme());
     });
@@ -223,8 +252,9 @@ export function Slide01Threshold({
 
     return () => {
       window.removeEventListener('resize', handleResize);
+      resizeObserver?.disconnect();
       observer.disconnect();
-      scene?.dispose();
+      controllerRef.current?.dispose();
       controllerRef.current = null;
     };
   }, [reducedMotion]);

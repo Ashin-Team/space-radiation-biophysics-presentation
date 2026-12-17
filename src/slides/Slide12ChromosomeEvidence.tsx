@@ -115,28 +115,35 @@ export function Slide12ChromosomeEvidence({ resetToken }: SlideProps) {
           <div
             style={{
               border: '1px solid var(--rule-quiet)',
+              borderRadius: 'var(--radius-card)',
               background: 'var(--bg)',
               padding: '14px 16px',
             }}
           >
-            <svg viewBox="0 0 540 88" width="100%" height="80" role="img" aria-label="شماتیک شکست، کروموزوم دی‌سنتریک و حلقوی">
-              <line x1="40" y1="14" x2="72" y2="54" stroke="var(--ink-2)" strokeWidth="4" />
-              <line x1="72" y1="14" x2="40" y2="54" stroke="var(--ink-2)" strokeWidth="4" />
-              <SvgTextFa x="56" y="78" fill="var(--ink-2)" fontSize="16" textAnchor="middle">طبیعی</SvgTextFa>
+            <svg viewBox="0 0 540 138" width="100%" height="130" role="img" aria-label="شماتیک شکست، کروموزوم دی‌سنتریک و حلقوی">
+              {/* Normal */}
+              <line x1="40" y1="18" x2="78" y2="76" stroke="var(--ink-2)" strokeWidth="4.5" strokeLinecap="round" />
+              <line x1="78" y1="18" x2="40" y2="76" stroke="var(--ink-2)" strokeWidth="4.5" strokeLinecap="round" />
+              <circle cx="59" cy="47" r="5" fill="var(--ink)" />
+              <SvgTextFa x="59" y="114" fill="var(--ink-2)" fontSize="18" fontWeight="600" textAnchor="middle">طبیعی</SvgTextFa>
 
-              <line x1="160" y1="14" x2="192" y2="54" stroke="var(--sand)" strokeWidth="4" />
-              <line x1="192" y1="14" x2="177" y2="33" stroke="var(--sand)" strokeWidth="4" />
-              <line x1="169" y1="43" x2="160" y2="54" stroke="var(--error)" strokeWidth="4" />
-              <SvgTextFa x="176" y="78" fill="var(--sand)" fontSize="16" textAnchor="middle">شکست</SvgTextFa>
+              {/* Break */}
+              <line x1="158" y1="18" x2="196" y2="76" stroke="var(--sand)" strokeWidth="4.5" strokeLinecap="round" />
+              <line x1="196" y1="18" x2="180" y2="43" stroke="var(--sand)" strokeWidth="4.5" strokeLinecap="round" />
+              <line x1="170" y1="58" x2="158" y2="76" stroke="var(--error)" strokeWidth="4.5" strokeLinecap="round" />
+              <circle cx="177" cy="47" r="5" fill="var(--ink)" />
+              <SvgTextFa x="177" y="114" fill="var(--sand)" fontSize="18" fontWeight="600" textAnchor="middle">شکست</SvgTextFa>
 
-              <line x1="290" y1="28" x2="365" y2="28" stroke="var(--error)" strokeWidth="4.5" />
-              <circle cx="308" cy="28" r="5" fill="var(--ink)" />
-              <circle cx="347" cy="28" r="5" fill="var(--ink)" />
-              <SvgTextFa x="328" y="78" fill="var(--error)" fontSize="16" textAnchor="middle">دی‌سنتریک</SvgTextFa>
+              {/* Dicentric */}
+              <line x1="278" y1="47" x2="376" y2="47" stroke="var(--error)" strokeWidth="5" strokeLinecap="round" />
+              <circle cx="304" cy="47" r="6.5" fill="var(--ink)" />
+              <circle cx="350" cy="47" r="6.5" fill="var(--ink)" />
+              <SvgTextFa x="327" y="114" fill="var(--error)" fontSize="18" fontWeight="600" textAnchor="middle">دی‌سنتریک</SvgTextFa>
 
-              <circle cx="468" cy="32" r="18" fill="none" stroke="var(--error)" strokeWidth="4" />
-              <circle cx="450" cy="32" r="4" fill="var(--ink)" />
-              <SvgTextFa x="468" y="78" fill="var(--error)" fontSize="16" textAnchor="middle">حلقوی</SvgTextFa>
+              {/* Ring */}
+              <circle cx="468" cy="47" r="26" fill="none" stroke="var(--error)" strokeWidth="4.5" />
+              <circle cx="442" cy="47" r="5.5" fill="var(--ink)" />
+              <SvgTextFa x="468" y="114" fill="var(--error)" fontSize="18" fontWeight="600" textAnchor="middle">حلقوی</SvgTextFa>
             </svg>
           </div>
 

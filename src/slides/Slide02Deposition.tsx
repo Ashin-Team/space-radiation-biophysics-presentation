@@ -38,14 +38,16 @@ export function Slide02Deposition(_props: SlideProps) {
 
           {/* Electromagnetic wave incoming path (upper band) */}
           <g>
-            <path
-              d="M 110 195 Q 150 165, 190 195 T 270 195 T 350 195 T 430 195 T 510 195 T 590 195"
-              fill="none"
-              stroke="var(--sage)"
-              strokeWidth="3.2"
-              pathLength={100}
-              className="anim-draw"
-            />
+            <g className="anim-wave">
+              <path
+                d="M 110 195 Q 150 165, 190 195 T 270 195 T 350 195 T 430 195 T 510 195 T 590 195"
+                fill="none"
+                stroke="var(--sage)"
+                strokeWidth="3.2"
+                pathLength={100}
+                className="anim-draw"
+              />
+            </g>
             <polygon points="604,195 586,186 586,204" fill="var(--sage)" />
             <SvgTextFa x="115" y="152" fill="var(--sage)" fontSize="24" fontWeight="700" textAnchor="end">
               تابش الکترومغناطیسی (مانند ایکس و گاما)
@@ -61,9 +63,13 @@ export function Slide02Deposition(_props: SlideProps) {
               y2="290"
               stroke="var(--sand)"
               strokeWidth="3.5"
-              pathLength={100}
-              className="anim-draw"
+              strokeDasharray="14 6"
+              className="anim-track-flow"
             />
+            {[260, 480, 770, 1080, 1340].map((tx, idx) => {
+              const ty = 335 + ((tx - 110) / (1520 - 110)) * (290 - 335);
+              return <circle key={idx} cx={tx} cy={ty} r="5.5" fill="var(--sand)" className="anim-pulse" />;
+            })}
             <polygon points="1540,289 1516,280 1517,299" fill="var(--sand)" />
             <SvgTextFa x="115" y="382" fill="var(--sand)" fontSize="24" fontWeight="700" textAnchor="end">
               تابش ذره‌ای باردار (پروتون، الکترون، هسته‌های سنگین)
@@ -93,16 +99,16 @@ export function Slide02Deposition(_props: SlideProps) {
 
           {/* Chemical bond change & DNA target implication */}
           <g>
-            <rect x="990" y="340" width="630" height="175" fill="var(--bg)" stroke="var(--sand)" strokeWidth="1.6" />
+            <rect x="990" y="340" width="630" height="175" rx="6" fill="var(--bg)" stroke="var(--sand)" strokeWidth="1.6" />
             <circle cx="1065" cy="422" r="22" fill="var(--surface)" stroke="var(--ink)" strokeWidth="2" />
             <circle cx="1170" cy="422" r="22" fill="var(--surface)" stroke="var(--ink)" strokeWidth="2" />
             <line x1="1089" y1="422" x2="1112" y2="422" stroke="var(--ink)" strokeWidth="3" />
             <line x1="1125" y1="422" x2="1146" y2="422" stroke="var(--ink)" strokeWidth="3" />
             <line x1="1118" y1="396" x2="1118" y2="448" stroke="var(--error)" strokeWidth="3" strokeDasharray="4 4" className="anim-pulse" />
-            <SvgTextFa x="1595" y="405" fill="var(--ink)" fontSize="23" fontWeight="700" textAnchor="start">
+            <SvgTextFa x="1410" y="405" fill="var(--ink)" fontSize="23" fontWeight="700" textAnchor="middle">
               تغییر آرایش و گسست پیوند شیمیایی
             </SvgTextFa>
-            <SvgTextFa x="1595" y="448" fill="var(--sand)" fontSize="20" textAnchor="start">
+            <SvgTextFa x="1410" y="450" fill="var(--sand)" fontSize="21" fontWeight="600" textAnchor="middle">
               مولکول <SvgLtr>DNA</SvgLtr> هدف حساس اطلاعات ژنتیکی است
             </SvgTextFa>
           </g>

@@ -28,7 +28,8 @@ function OrbitalFallbackSvg() {
       <circle cx="560" cy="340" r="126" fill="var(--surface)" stroke="var(--ink)" strokeWidth="2.5" />
       {/* LEO ring */}
       <circle cx="560" cy="340" r="172" fill="none" stroke="var(--sand)" strokeWidth="1.5" />
-      <SvgTextFa x="560" y="150" fill="var(--sand)" fontSize="20" textAnchor="middle">
+      <rect x="414" y="102" width="292" height="36" rx="4" fill="var(--bg)" fillOpacity="0.92" stroke="var(--sand)" strokeWidth="1" />
+      <SvgTextFa x="560" y="126" fill="var(--sand)" fontSize="20" fontWeight="600" textAnchor="middle">
         مدار پایین زمین (حفاظت نسبی)
       </SvgTextFa>
 
@@ -125,8 +126,11 @@ export function Slide03Orbital({ cue, reducedMotion, theme }: SlideProps) {
     }
 
     const sepMat = new THREE.LineBasicMaterial({ color: 0xd1b483 });
-    disposables.push(sepMat);
-    for (const yOff of [-1.2, 0.9, 1.6]) {
+    const sepBeadMat = new THREE.MeshBasicMaterial({ color: 0xd1b483 });
+    const beadGeo = new THREE.SphereGeometry(0.065, 10, 10);
+    disposables.push(sepMat, sepBeadMat, beadGeo);
+    const sepBeads: Array<{ mesh: THREE.Mesh; curve: THREE.QuadraticBezierCurve3; offset: number }> = [];
+    for (const [idx, yOff] of [-1.2, 0.9, 1.6].entries()) {
       const curve = new THREE.QuadraticBezierCurve3(
         new THREE.Vector3(5.6, yOff, 0.2),
         new THREE.Vector3(2.5, yOff * 0.85, 0.2),
@@ -135,21 +139,31 @@ export function Slide03Orbital({ cue, reducedMotion, theme }: SlideProps) {
       const g = new THREE.BufferGeometry().setFromPoints(curve.getPoints(32));
       group.add(new THREE.Line(g, sepMat));
       disposables.push(g);
+
+      const bead = new THREE.Mesh(beadGeo, sepBeadMat);
+      group.add(bead);
+      sepBeads.push({ mesh: bead, curve, offset: idx * 0.33 });
     }
 
     const gcrMat = new THREE.LineDashedMaterial({ color: 0xd79d8b, dashSize: 0.24, gapSize: 0.14 });
-    disposables.push(gcrMat);
+    const gcrBeadMat = new THREE.MeshBasicMaterial({ color: 0xd79d8b });
+    disposables.push(gcrMat, gcrBeadMat);
     const gcrSegs = [
       [new THREE.Vector3(-4.5, 2.5, 0.3), new THREE.Vector3(-1.3, 0.6, 0.3)],
       [new THREE.Vector3(-4.2, -2.3, 0.3), new THREE.Vector3(-1.2, -0.7, 0.3)],
       [new THREE.Vector3(3.8, -2.8, 0.3), new THREE.Vector3(1.4, -0.9, 0.3)],
     ];
-    for (const [a, b] of gcrSegs) {
+    const gcrBeads: Array<{ mesh: THREE.Mesh; a: THREE.Vector3; b: THREE.Vector3; offset: number }> = [];
+    for (const [idx, [a, b]] of gcrSegs.entries()) {
       const g = new THREE.BufferGeometry().setFromPoints([a, b]);
       const line = new THREE.Line(g, gcrMat);
       line.computeLineDistances();
       group.add(line);
       disposables.push(g);
+
+      const bead = new THREE.Mesh(beadGeo, gcrBeadMat);
+      group.add(bead);
+      gcrBeads.push({ mesh: bead, a, b, offset: idx * 0.35 });
     }
 
     camera.position.set(-0.3, 0, 8.6);
@@ -174,7 +188,9 @@ export function Slide03Orbital({ cue, reducedMotion, theme }: SlideProps) {
           leoMat.color.setHex(0x8d652b);
           magMat.color.setHex(0x4b6650);
           sepMat.color.setHex(0x8d652b);
+          sepBeadMat.color.setHex(0x8d652b);
           gcrMat.color.setHex(0xa64d3a);
+          gcrBeadMat.color.setHex(0xa64d3a);
         } else {
           earthMat.color.setHex(0x394039);
           wireMat.color.setHex(0x70776d);
@@ -182,13 +198,23 @@ export function Slide03Orbital({ cue, reducedMotion, theme }: SlideProps) {
           leoMat.color.setHex(0xd1b483);
           magMat.color.setHex(0x9dae9a);
           sepMat.color.setHex(0xd1b483);
+          sepBeadMat.color.setHex(0xd1b483);
           gcrMat.color.setHex(0xd79d8b);
+          gcrBeadMat.color.setHex(0xd79d8b);
         }
       },
       renderFrame: (elapsed: number) => {
         camera.position.z += (targetZ - camera.position.z) * 0.14;
         camera.position.x += (targetX - camera.position.x) * 0.14;
         earth.rotation.y = elapsed * 0.12;
+        for (const sb of sepBeads) {
+          const u = (elapsed * 0.28 + sb.offset) % 1;
+          sb.mesh.position.copy(sb.curve.getPoint(u));
+        }
+        for (const gb of gcrBeads) {
+          const u = (elapsed * 0.36 + gb.offset) % 1;
+          gb.mesh.position.lerpVectors(gb.a, gb.b, u);
+        }
         renderer.render(scene, camera);
       },
       dispose: () => {

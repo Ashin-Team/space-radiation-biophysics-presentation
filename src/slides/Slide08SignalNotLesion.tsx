@@ -28,62 +28,67 @@ export function Slide08SignalNotLesion(_props: SlideProps) {
           className="anim-stagger-1"
           style={{
             border: '1px solid var(--rule-strong)',
+            borderRadius: 'var(--radius-card)',
             background: 'var(--surface)',
+            boxShadow: 'var(--card-highlight)',
             padding: '22px',
             display: 'flex',
             flexDirection: 'column',
-            justifyContent: 'space-between',
+            gap: '12px',
+            minHeight: 0,
           }}
         >
           <div style={{ fontSize: '23px', fontWeight: 700, color: 'var(--sand)' }}>
             لایه مولکولی: از شکست <Bdi>DNA</Bdi> تا فراخوانی پروتئین
           </div>
 
-          <svg
-            viewBox="0 0 740 380"
-            width="100%"
-            height="100%"
-            style={{ maxHeight: '360px' }}
-            role="img"
-            aria-label="آبشار MRN به ATM و فسفریلاسیون H2AX به gamma-H2AX و فراخوانی 53BP1"
-          >
-            {/* Two closely spaced DSBs */}
-            <line x1="60" y1="88" x2="290" y2="88" stroke="var(--ink)" strokeWidth="4" />
-            <line x1="316" y1="88" x2="405" y2="88" stroke="var(--ink)" strokeWidth="4" />
-            <line x1="431" y1="88" x2="680" y2="88" stroke="var(--ink)" strokeWidth="4" />
-            <line x1="60" y1="126" x2="294" y2="126" stroke="var(--ink)" strokeWidth="4" />
-            <line x1="320" y1="126" x2="409" y2="126" stroke="var(--ink)" strokeWidth="4" />
-            <line x1="435" y1="126" x2="680" y2="126" stroke="var(--ink)" strokeWidth="4" />
-            <rect x="288" y="72" width="152" height="72" fill="none" stroke="var(--error)" strokeWidth="2" strokeDasharray="4 3" className="anim-pulse" />
-            <SvgTextFa x="364" y="52" fill="var(--error)" fontSize="20" fontWeight="700" textAnchor="middle">
-              دو شکست نزدیک در مقیاس نانومتری
-            </SvgTextFa>
+          <div style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <svg
+              viewBox="0 0 740 460"
+              width="100%"
+              height="100%"
+              preserveAspectRatio="xMidYMid meet"
+              role="img"
+              aria-label="آبشار MRN به ATM و فسفریلاسیون H2AX به gamma-H2AX و فراخوانی 53BP1"
+            >
+              {/* Two closely spaced DSBs */}
+              <line x1="50" y1="110" x2="288" y2="110" stroke="var(--ink)" strokeWidth="4.5" />
+              <line x1="316" y1="110" x2="405" y2="110" stroke="var(--ink)" strokeWidth="4.5" />
+              <line x1="433" y1="110" x2="690" y2="110" stroke="var(--ink)" strokeWidth="4.5" />
+              <line x1="50" y1="154" x2="292" y2="154" stroke="var(--ink)" strokeWidth="4.5" />
+              <line x1="320" y1="154" x2="409" y2="154" stroke="var(--ink)" strokeWidth="4.5" />
+              <line x1="437" y1="154" x2="690" y2="154" stroke="var(--ink)" strokeWidth="4.5" />
+              <rect x="284" y="88" width="160" height="88" rx="4" fill="none" stroke="var(--error)" strokeWidth="2.2" strokeDasharray="5 4" className="anim-pulse" />
+              <SvgTextFa x="364" y="64" fill="var(--error)" fontSize="22" fontWeight="700" textAnchor="middle">
+                دو شکست نزدیک در مقیاس نانومتری
+              </SvgTextFa>
 
-            {/* MRN sensor -> ATM */}
-            <line x1="364" y1="146" x2="364" y2="188" stroke="var(--sand)" strokeWidth="2.5" pathLength={100} className="anim-draw" />
-            <rect x="115" y="190" width="205" height="58" fill="var(--bg)" stroke="var(--sage)" strokeWidth="2" />
-            <SvgTextLtr x="217" y="226" fill="var(--ink)" fontSize="22" fontWeight="700" textAnchor="middle">
-              MRN → ATM
-            </SvgTextLtr>
-            <SvgTextFa x="217" y="274" fill="var(--sage)" fontSize="19" textAnchor="middle">
-              حسگر آسیب و کیناز فعال‌شونده
-            </SvgTextFa>
+              {/* MRN sensor -> ATM */}
+              <line x1="364" y1="178" x2="364" y2="236" stroke="var(--sand)" strokeWidth="2.8" pathLength={100} className="anim-draw" />
+              <rect x="92" y="238" width="225" height="68" rx="4" fill="var(--bg)" stroke="var(--sage)" strokeWidth="2.2" />
+              <SvgTextLtr x="204" y="280" fill="var(--ink)" fontSize="24" fontWeight="700" textAnchor="middle">
+                MRN → ATM
+              </SvgTextLtr>
+              <SvgTextFa x="204" y="336" fill="var(--sage)" fontSize="20" textAnchor="middle">
+                حسگر آسیب و کیناز فعال‌شونده
+              </SvgTextFa>
 
-            <line x1="322" y1="219" x2="408" y2="219" stroke="var(--sand)" strokeWidth="2.5" pathLength={100} className="anim-draw" />
-            <polygon points="420,219 402,210 402,228" fill="var(--sand)" />
+              <line x1="320" y1="272" x2="410" y2="272" stroke="var(--sand)" strokeWidth="2.8" pathLength={100} className="anim-draw" />
+              <polygon points="424,272 404,262 404,282" fill="var(--sand)" />
 
-            <rect x="422" y="190" width="235" height="58" fill="var(--bg)" stroke="var(--sand)" strokeWidth="2" />
-            <SvgTextLtr x="540" y="226" fill="var(--ink)" fontSize="22" fontWeight="700" textAnchor="middle">
-              γ-H2AX + 53BP1
-            </SvgTextLtr>
-            <SvgTextFa x="540" y="274" fill="var(--sand)" fontSize="19" textAnchor="middle">
-              پیام‌رسانی و نشان‌دار شدن <SvgLtr>DDR</SvgLtr>
-            </SvgTextFa>
+              <rect x="426" y="238" width="248" height="68" rx="4" fill="var(--bg)" stroke="var(--sand)" strokeWidth="2.2" />
+              <SvgTextLtr x="550" y="280" fill="var(--ink)" fontSize="24" fontWeight="700" textAnchor="middle">
+                γ-H2AX + 53BP1
+              </SvgTextLtr>
+              <SvgTextFa x="550" y="336" fill="var(--sand)" fontSize="20" textAnchor="middle">
+                پیام‌رسانی و نشان‌دار شدن <SvgLtr>DDR</SvgLtr>
+              </SvgTextFa>
 
-            <SvgTextFa x="370" y="344" fill="var(--ink-2)" fontSize="20" textAnchor="middle">
-              تجمع هزاران مولکول پروتئین اطراف ناحیه شکست
-            </SvgTextFa>
-          </svg>
+              <SvgTextFa x="370" y="416" fill="var(--ink-2)" fontSize="22" fontWeight="600" textAnchor="middle">
+                تجمع هزاران مولکول پروتئین اطراف ناحیه شکست
+              </SvgTextFa>
+            </svg>
+          </div>
         </div>
 
         {/* Left plate: Optical microscope observation layer */}
@@ -91,11 +96,13 @@ export function Slide08SignalNotLesion(_props: SlideProps) {
           className="anim-stagger-2"
           style={{
             border: '1px solid var(--rule-strong)',
+            borderRadius: 'var(--radius-card)',
             background: 'var(--bg)',
             padding: '22px',
             display: 'flex',
             flexDirection: 'column',
-            justifyContent: 'space-between',
+            gap: '12px',
+            minHeight: 0,
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -105,57 +112,61 @@ export function Slide08SignalNotLesion(_props: SlideProps) {
             <span style={{ fontSize: '18px', color: 'var(--ink-2)' }}>ثبت مختصات هم‌تراز</span>
           </div>
 
-          <svg
-            viewBox="0 0 740 350"
-            width="100%"
-            height="100%"
-            style={{ maxHeight: '340px' }}
-            role="img"
-            aria-label="تجمیع چند شکست نزدیک در یک کانون فلورسنت تفکیک‌نشده"
-          >
-            {/* Schematic nucleus outline */}
-            <ellipse cx="275" cy="168" rx="188" ry="128" fill="var(--surface)" stroke="var(--rule-strong)" strokeWidth="2" />
-            <SvgTextFa x="275" y="64" fill="var(--ink-2)" fontSize="19" textAnchor="middle">
-              هسته سلول زیر میکروسکوپ
-            </SvgTextFa>
-
-            {/* Unresolved single large focus enclosing two breaks */}
-            <circle
-              cx="275"
-              cy="168"
-              r="42"
-              fill="none"
-              stroke="var(--ch-53bp1)"
-              strokeWidth="3.2"
-              strokeDasharray="6 4"
-              className="anim-pulse"
-            />
-            <circle cx="266" cy="164" r="5.5" fill="var(--error)" />
-            <circle cx="284" cy="172" r="5.5" fill="var(--error)" />
-            <SvgTextFa x="275" y="236" fill="var(--sand)" fontSize="21" fontWeight="700" textAnchor="middle">
-              هر کانون الزاماً یک <SvgLtr>DSB</SvgLtr> نیست
-            </SvgTextFa>
-
-            {/* Theme-aware channel legend preparing Slide 9 */}
-            <g transform="translate(486, 68)">
-              <rect x="0" y="0" width="232" height="148" fill="var(--surface)" stroke="var(--rule-quiet)" strokeWidth="1.2" />
-              <SvgTextFa x="116" y="30" fill="var(--ink-2)" fontSize="17" fontWeight="600" textAnchor="middle">
-                راهنمای نشانگرهای اسلاید بعد
+          <div style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <svg
+              viewBox="0 0 740 460"
+              width="100%"
+              height="100%"
+              preserveAspectRatio="xMidYMid meet"
+              role="img"
+              aria-label="تجمیع چند شکست نزدیک در یک کانون فلورسنت تفکیک‌نشده"
+            >
+              {/* Nucleus label strictly ABOVE the outer ellipse (>= 28px clearance!) */}
+              <SvgTextFa x="268" y="60" fill="var(--ink-2)" fontSize="21" fontWeight="600" textAnchor="middle">
+                هسته سلول زیر میکروسکوپ
               </SvgTextFa>
-              <circle cx="24" cy="60" r="7" fill="var(--ch-53bp1)" />
-              <SvgTextLtr x="42" y="66" fill="var(--ink)" fontSize="18">53BP1 (DSB)</SvgTextLtr>
-              <circle cx="24" cy="94" r="7" fill="var(--ch-xrcc1)" />
-              <SvgTextLtr x="42" y="100" fill="var(--ink)" fontSize="18">XRCC1 (SSB)</SvgTextLtr>
-              <circle cx="24" cy="128" r="7" fill="var(--ch-hogg1)" />
-              <SvgTextLtr x="42" y="134" fill="var(--ink)" fontSize="18" textAnchor="start">
-                hOGG1 (<tspan direction="rtl">آسیب باز</tspan>)
-              </SvgTextLtr>
-            </g>
 
-            <SvgTextFa x="370" y="330" fill="var(--error)" fontSize="21" fontWeight="700" textAnchor="middle">
-              ناپدید شدن کانون، به‌تنهایی اثبات ترمیم صحیح نیست
-            </SvgTextFa>
-          </svg>
+              {/* Schematic nucleus outline (top at y = 224 - 134 = 90) */}
+              <ellipse cx="268" cy="224" rx="196" ry="134" fill="var(--surface)" stroke="var(--rule-strong)" strokeWidth="2.2" />
+
+              {/* Unresolved single large focus enclosing two breaks */}
+              <circle
+                cx="268"
+                cy="214"
+                r="48"
+                fill="none"
+                stroke="var(--ch-53bp1)"
+                strokeWidth="3.4"
+                strokeDasharray="6 4"
+                className="anim-pulse"
+              />
+              <circle cx="258" cy="210" r="6.5" fill="var(--error)" />
+              <circle cx="278" cy="218" r="6.5" fill="var(--error)" />
+              <SvgTextFa x="268" y="294" fill="var(--sand)" fontSize="22" fontWeight="700" textAnchor="middle">
+                هر کانون الزاماً یک <SvgLtr>DSB</SvgLtr> نیست
+              </SvgTextFa>
+
+              {/* Theme-aware channel legend preparing Slide 9 */}
+              <g transform="translate(486, 138)">
+                <rect x="0" y="0" width="234" height="164" rx="4" fill="var(--surface)" stroke="var(--rule-quiet)" strokeWidth="1.4" />
+                <SvgTextFa x="117" y="34" fill="var(--ink-2)" fontSize="18" fontWeight="600" textAnchor="middle">
+                  راهنمای نشانگرهای اسلاید بعد
+                </SvgTextFa>
+                <circle cx="26" cy="68" r="7.5" fill="var(--ch-53bp1)" />
+                <SvgTextLtr x="44" y="74" fill="var(--ink)" fontSize="19">53BP1 (DSB)</SvgTextLtr>
+                <circle cx="26" cy="104" r="7.5" fill="var(--ch-xrcc1)" />
+                <SvgTextLtr x="44" y="110" fill="var(--ink)" fontSize="19">XRCC1 (SSB)</SvgTextLtr>
+                <circle cx="26" cy="140" r="7.5" fill="var(--ch-hogg1)" />
+                <SvgTextLtr x="44" y="146" fill="var(--ink)" fontSize="19" textAnchor="start">
+                  hOGG1 (<tspan direction="rtl">آسیب باز</tspan>)
+                </SvgTextLtr>
+              </g>
+
+              <SvgTextFa x="370" y="422" fill="var(--error)" fontSize="22" fontWeight="700" textAnchor="middle">
+                ناپدید شدن کانون، به‌تنهایی اثبات ترمیم صحیح نیست
+              </SvgTextFa>
+            </svg>
+          </div>
         </div>
       </div>
 

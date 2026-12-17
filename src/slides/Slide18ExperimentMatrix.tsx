@@ -68,7 +68,7 @@ export function Slide18ExperimentMatrix({ resetToken }: SlideProps) {
           <div><Bdi>Mock</Bdi> + گاما، <Bdi>H</Bdi>، <Bdi>Si</Bdi> و <Bdi>Fe</Bdi> در <Bdi>0.5</Bdi> و <Bdi>4 Gy</Bdi></div>
         </div>
         <div>
-          <div style={{ color: 'var(--sand)', fontWeight: 700 }}>پرتودهی حاد → روز ۱۴</div>
+          <div style={{ color: 'var(--sand)', fontWeight: 700 }}>پرتودهی حاد ← روز ۱۴</div>
           <div>پایش ۱۴ روزه پس از پرتودهی (نه تابش پیوسته ۱۴ روزه)</div>
         </div>
         <div>

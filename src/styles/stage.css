@@ -44,8 +44,26 @@ a {
 }
 
 .katex-wrap .katex {
-  font-size: 1.04em;
+  font-size: 21px;
   color: inherit;
+}
+
+.katex-wrap--inline .katex {
+  font-size: 21px;
+}
+
+.katex-wrap--md .katex {
+  font-size: 24px;
+}
+
+.katex-wrap--lg .katex {
+  font-size: 28px;
+}
+
+.katex-wrap--display {
+  display: block;
+  padding-block: 6px;
+  overflow-x: visible;
 }
 
 .katex .mtext,
@@ -90,23 +108,33 @@ a {
   position: relative;
   width: 100vw;
   height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   background: var(--bg);
   overflow: hidden;
   user-select: text;
 }
 
 .deck-stage-frame {
-  position: relative;
+  position: absolute;
+  top: 50%;
+  left: 50%;
   width: var(--stage-w);
   height: var(--stage-h);
-  flex-shrink: 0;
   transform-origin: center center;
   background: var(--bg);
   color: var(--ink);
   overflow: hidden;
+  direction: rtl;
+}
+
+.deck-progress-bar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 2px;
+  background: var(--sand);
+  z-index: 30;
+  pointer-events: none;
+  transition: width 360ms var(--ease-calm);
 }
 
 /* Minimal editorial shell chrome */
@@ -140,7 +168,8 @@ a {
 }
 
 .deck-topbar-chapter {
-  color: var(--rule-strong);
+  color: var(--ink-2);
+  opacity: 0.85;
   font-size: 18px;
 }
 
@@ -176,29 +205,54 @@ a {
 }
 
 .chrome-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   background: transparent;
   border: 1px solid var(--rule-quiet);
   color: var(--ink-2);
-  padding: 4px 12px;
-  border-radius: 3px;
+  padding: 5px 12px;
+  border-radius: var(--radius-ctrl);
   font-size: 17px;
   line-height: 1.4;
   cursor: pointer;
   transition: border-color var(--dur-fast) var(--ease-calm), color var(--dur-fast) var(--ease-calm),
-    background-color var(--dur-fast) var(--ease-calm);
+    background-color var(--dur-fast) var(--ease-calm), opacity var(--dur-fast) var(--ease-calm);
 }
 
-.chrome-btn:hover,
-.chrome-btn:focus-visible {
+.chrome-btn:hover:not(:disabled),
+.chrome-btn:focus-visible:not(:disabled) {
   border-color: var(--sand);
   color: var(--ink);
   background: var(--sand-soft);
-  outline: none;
+}
+
+.chrome-btn:focus-visible,
+.stage-action-btn:focus-visible,
+.overview-card:focus-visible,
+.cover-chapter-card:focus-visible {
+  outline: 2px solid var(--sand);
+  outline-offset: 2px;
+}
+
+.chrome-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
 }
 
 .chrome-btn[aria-pressed='true'] {
   border-color: var(--sand);
   color: var(--sand);
+}
+
+.slide-counter-btn {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  font-weight: 700;
+  min-width: 88px;
+  text-align: center;
+  border-color: var(--rule-quiet);
 }
 
 .cue-pips {
@@ -290,7 +344,7 @@ a {
 
 .slide-subtitle {
   margin: 0;
-  font-size: 28px;
+  font-size: var(--t-subtitle);
   line-height: 1.45;
   font-weight: 400;
   color: var(--ink-2);
@@ -326,7 +380,9 @@ a {
   background: var(--paper);
   color: var(--paper-ink);
   border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-card);
   box-shadow: 0 10px 30px var(--shadow-plate);
+  padding: 10px;
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -393,6 +449,7 @@ a {
   width: min(640px, 94vw);
   background: var(--surface);
   border-inline-end: 1px solid var(--rule-strong);
+  border-radius: 0 var(--radius-card) var(--radius-card) 0;
   color: var(--ink);
   z-index: 110;
   padding: 28px 32px;
@@ -400,7 +457,7 @@ a {
   display: flex;
   flex-direction: column;
   gap: 20px;
-  box-shadow: 12px 0 40px var(--shadow-plate);
+  box-shadow: 12px 0 40px var(--shadow-plate), var(--card-highlight);
 }
 
 .overview-panel {
@@ -408,13 +465,14 @@ a {
   max-height: 90vh;
   background: var(--surface);
   border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-card);
   color: var(--ink);
   padding: 28px 32px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 24px;
-  box-shadow: 0 20px 60px var(--shadow-plate);
+  box-shadow: 0 20px 60px var(--shadow-plate), var(--card-highlight);
 }
 
 .overview-grid {
@@ -426,20 +484,22 @@ a {
 .overview-card {
   background: var(--bg);
   border: 1px solid var(--rule-quiet);
+  border-radius: var(--radius-card);
+  box-shadow: var(--card-highlight);
   padding: 12px 14px;
   text-align: right;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  transition: border-color var(--dur-fast) var(--ease-calm);
+  transition: border-color var(--dur-fast) var(--ease-calm), transform var(--dur-fast) var(--ease-calm);
 }
 
 .overview-card:hover,
 .overview-card:focus-visible,
 .overview-card.current {
   border-color: var(--sand);
-  outline: none;
+  transform: translateY(-2px);
 }
 
 .overview-thumb {
@@ -487,17 +547,49 @@ a {
   border: 1px solid var(--rule-strong);
   color: var(--ink);
   padding: 8px 18px;
-  border-radius: 3px;
+  border-radius: var(--radius-ctrl);
   font-size: 21px;
   cursor: pointer;
-  transition: border-color var(--dur-fast) var(--ease-calm), background-color var(--dur-fast) var(--ease-calm);
+  transition: border-color var(--dur-fast) var(--ease-calm), background-color var(--dur-fast) var(--ease-calm),
+    transform var(--dur-fast) var(--ease-calm);
 }
 
 .stage-action-btn:hover,
 .stage-action-btn:focus-visible {
   border-color: var(--sand);
   background: var(--sand-soft);
-  outline: none;
+}
+
+.cover-chapter-card {
+  text-align: right;
+  background: var(--surface);
+  border: 1px solid var(--rule-quiet);
+  border-radius: var(--radius-card);
+  box-shadow: var(--card-highlight);
+  padding: 14px 16px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  transition: border-color var(--dur-fast) var(--ease-calm), transform var(--dur-fast) var(--ease-calm),
+    background-color var(--dur-fast) var(--ease-calm);
+}
+
+.cover-chapter-card:hover,
+.cover-chapter-card:focus-visible {
+  border-color: var(--card-accent, var(--sand));
+  background: var(--surface-elevated);
+  transform: translateY(-2px);
+}
+
+.cover-chapter-chevron {
+  transition: transform var(--dur-fast) var(--ease-calm);
+}
+
+.cover-chapter-card:hover .cover-chapter-chevron,
+.cover-chapter-card:focus-visible .cover-chapter-chevron {
+  transform: translateX(-4px);
 }
 
 .stage-action-btn[aria-pressed='true'] {

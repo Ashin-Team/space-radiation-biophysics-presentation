@@ -79,18 +79,18 @@ export function Slide29E02EqualDose({ resetToken }: SlideProps) {
                 gap: '20px',
               }}
             >
-              <svg viewBox="0 0 260 150" width="240" height="145" role="img" aria-label="مستطیل ضرب عامل‌های آهن به گاما">
-                <rect x="20" y="70" width="56" height="44" fill="var(--sage-soft)" stroke="var(--sage)" strokeWidth="2" />
-                <SvgTextLtr x="48" y="96" fill="var(--ink)" fontSize="14" textAnchor="middle">γ (1×1)</SvgTextLtr>
-                <rect x="20" y="34" width="154" height="80" fill="none" stroke="var(--sand)" strokeWidth="2.5" pathLength={100} className="anim-draw" />
-                <SvgTextLtr x="136" y="64" fill="var(--sand)" fontSize="16" fontWeight="700" textAnchor="middle">Fe: 3.87× B</SvgTextLtr>
-                <SvgTextLtr x="98" y="138" fill="var(--sand)" fontSize="14" textAnchor="middle">N₀: 2.75×</SvgTextLtr>
-                <SvgTextLtr x="184" y="78" fill="var(--sand)" fontSize="14" textAnchor="start">
-                  H<tspan dy="3" fontSize="10">z</tspan><tspan dy="-3">: 1.41×</tspan>
+              <svg viewBox="0 0 340 190" width="320" height="180" role="img" aria-label="مستطیل ضرب عامل‌های آهن به گاما">
+                <rect x="18" y="82" width="76" height="52" fill="var(--sage-soft)" stroke="var(--sage)" strokeWidth="2" />
+                <SvgTextLtr x="56" y="113" fill="var(--ink)" fontSize="16" fontWeight="600" textAnchor="middle">γ (1×1)</SvgTextLtr>
+                <rect x="18" y="30" width="206" height="104" fill="none" stroke="var(--sand)" strokeWidth="2.5" pathLength={100} className="anim-draw" />
+                <SvgTextLtr x="150" y="72" fill="var(--sand)" fontSize="18" fontWeight="700" textAnchor="middle">Fe: 3.87× B</SvgTextLtr>
+                <SvgTextLtr x="121" y="164" fill="var(--sand)" fontSize="16" fontWeight="600" textAnchor="middle">N₀: 2.75×</SvgTextLtr>
+                <SvgTextLtr x="236" y="88" fill="var(--sand)" fontSize="16" fontWeight="600" textAnchor="start">
+                  H<tspan dy="3" fontSize="12">z</tspan><tspan dy="-3">: 1.41×</tspan>
                 </SvgTextLtr>
               </svg>
               <div style={{ fontSize: '19px', lineHeight: 1.65 }}>
-                <strong style={{ color: 'var(--sand)' }}>تجزیه ضربی <Bdi>Fe / γ</Bdi>:</strong>
+                <strong style={{ color: 'var(--sand)' }}>تجزیه ضربی <Bdi>Fe / γ</Bdi>{':\u200F'}</strong>
                 <div>افزایش <Bdi>2.75×</Bdi> در شکست اولیه ضرب در افزایش <Bdi>1.41×</Bdi> در ماندگاری مؤثر، بار تجمعی را حدود <Bdi>3.87×</Bdi> می‌کند.</div>
               </div>
             </div>

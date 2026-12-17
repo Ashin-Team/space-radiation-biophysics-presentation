@@ -45,23 +45,25 @@ export function Slide33ClosingProof(_props: SlideProps) {
             gap: '8px',
           }}
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-            <strong style={{ fontSize: '20px', color: 'var(--sand)' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <strong style={{ fontSize: '21px', color: 'var(--sand)' }}>
               ۱. سقف ریاضی زمان ماندگاری با نرخ‌های ثابت یونی
             </strong>
-            <MathBlock tex={String.raw`B_{\mathrm{req}} = B_{50}\frac{S_{\mathrm{obs}}-s_0}{1-S_{\mathrm{obs}}},\quad H_{\mathrm{req}} = \frac{B_{\mathrm{req}}}{G D Y_z}`} />
+            <div style={{ textAlign: 'center' }}>
+              <MathBlock size="md" display tex={String.raw`B_{\mathrm{req}} = B_{50}\frac{S_{\mathrm{obs}}-s_0}{1-S_{\mathrm{obs}}},\qquad H_{\mathrm{req}} = \frac{B_{\mathrm{req}}}{G D Y_z}`} />
+            </div>
           </div>
 
-          <svg viewBox="0 0 700 72" width="100%" height="62" role="img" aria-label="بازه دسترس‌پذیر Hz بین ۲ تا ۱۴٫۲۹ ساعت و فراتر رفتن شش شرط">
-            <line x1="40" y1="36" x2="660" y2="36" stroke="var(--rule-quiet)" strokeWidth="2" />
-            <rect x="88" y="24" width="230" height="24" fill="var(--sage-soft)" stroke="var(--sage)" strokeWidth="2" />
-            <SvgTextLtr x="88" y="64" fill="var(--sage)" fontSize="14" textAnchor="middle">2.00 h (f=1)</SvgTextLtr>
-            <SvgTextLtr x="318" y="64" fill="var(--sage)" fontSize="14" textAnchor="middle">14.29 h (f=0)</SvgTextLtr>
-            <SvgTextFa x="203" y="16" fill="var(--sage)" fontSize="14" fontWeight="700" textAnchor="middle">بازه مجاز مدل</SvgTextFa>
+          <svg viewBox="0 0 700 94" width="100%" height="86" role="img" aria-label="بازه دسترس‌پذیر Hz بین ۲ تا ۱۴٫۲۹ ساعت و فراتر رفتن شش شرط">
+            <line x1="40" y1="46" x2="660" y2="46" stroke="var(--rule-quiet)" strokeWidth="2.2" />
+            <rect x="88" y="32" width="230" height="28" fill="var(--sage-soft)" stroke="var(--sage)" strokeWidth="2" />
+            <SvgTextLtr x="88" y="80" fill="var(--sage)" fontSize="16" fontWeight="600" textAnchor="middle">2.00 h (f=1)</SvgTextLtr>
+            <SvgTextLtr x="318" y="80" fill="var(--sage)" fontSize="16" fontWeight="600" textAnchor="middle">14.29 h (f=0)</SvgTextLtr>
+            <SvgTextFa x="203" y="21" fill="var(--sage)" fontSize="16" fontWeight="700" textAnchor="middle">بازه مجاز مدل</SvgTextFa>
 
-            <line x1="330" y1="36" x2="640" y2="36" stroke="var(--error)" strokeWidth="2.5" strokeDasharray="6 4" pathLength={100} className="anim-draw" />
-            <polygon points="654,36 636,29 636,43" fill="var(--error)" />
-            <SvgTextFa x="495" y="16" fill="var(--error)" fontSize="15" fontWeight="700" textAnchor="middle">
+            <line x1="330" y1="46" x2="640" y2="46" stroke="var(--error)" strokeWidth="2.8" strokeDasharray="6 4" pathLength={100} className="anim-draw" />
+            <polygon points="656,46 636,38 636,54" fill="var(--error)" />
+            <SvgTextFa x="495" y="21" fill="var(--error)" fontSize="16" fontWeight="700" textAnchor="middle">
               ۶ شرط خارج از سقف (فراتر از 14.29 h) — اصلاح f کافی نیست
             </SvgTextFa>
           </svg>
@@ -107,22 +109,22 @@ export function Slide33ClosingProof(_props: SlideProps) {
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
-            <MathBlock tex={String.raw`q(D) = \frac{S - s_0}{1 - S} \implies \frac{q(4\,\mathrm{Gy})}{q(0.5\,\mathrm{Gy})} = 8`} display />
-            <span style={{ fontSize: '17px', color: 'var(--sand)', fontWeight: 600 }}>
+            <MathBlock size="lg" tex={String.raw`q(D) = \frac{S - s_0}{1 - S} \implies \frac{q(4\,\mathrm{Gy})}{q(0.5\,\mathrm{Gy})} = 8`} display />
+            <span style={{ fontSize: '19px', color: 'var(--sand)', fontWeight: 600 }}>
               (الزام خطی ساختار مدل در نسبت دوز ۴ به ۰٫۵ گری)
             </span>
           </div>
 
-          <svg viewBox="0 0 560 155" width="100%" height="145" role="img" aria-label="مقایسه نسبت ۸ به ۱ در مدل با نسبت ۱٫۹۷ به ۱ در مشاهدات HDF Fe">
-            <SvgTextFa x="208" y="34" fill="var(--sand)" fontSize="17" fontWeight="700" textAnchor="start">نسبت الزامی مدل (ثابت):</SvgTextFa>
-            <rect x="224" y="16" width="248" height="24" fill="var(--sand-soft)" stroke="var(--sand)" strokeWidth="2" className="anim-bar-x" />
-            <SvgTextLtr x="484" y="34" fill="var(--sand)" fontSize="17" fontWeight="700" textAnchor="start">8.00 : 1</SvgTextLtr>
+          <svg viewBox="0 0 560 185" width="100%" height="178" role="img" aria-label="مقایسه نسبت ۸ به ۱ در مدل با نسبت ۱٫۹۷ به ۱ در مشاهدات HDF Fe">
+            <SvgTextFa x="208" y="42" fill="var(--sand)" fontSize="18" fontWeight="700" textAnchor="start">نسبت الزامی مدل (ثابت):</SvgTextFa>
+            <rect x="224" y="20" width="248" height="30" rx="3" fill="var(--sand-soft)" stroke="var(--sand)" strokeWidth="2" className="anim-bar-x" />
+            <SvgTextLtr x="484" y="42" fill="var(--sand)" fontSize="18" fontWeight="700" textAnchor="start">8.00 : 1</SvgTextLtr>
 
-            <SvgTextFa x="208" y="96" fill="var(--error)" fontSize="17" fontWeight="700" textAnchor="start">نسبت مشاهده‌شده تقریبی:</SvgTextFa>
-            <rect x="224" y="78" width="61" height="24" fill="var(--error-soft)" stroke="var(--error)" strokeWidth="2" className="anim-bar-x" />
-            <SvgTextLtr x="298" y="96" fill="var(--error)" fontSize="17" fontWeight="700" textAnchor="start">≈ 1.97 : 1</SvgTextLtr>
+            <SvgTextFa x="208" y="110" fill="var(--error)" fontSize="18" fontWeight="700" textAnchor="start">نسبت مشاهده‌شده تقریبی:</SvgTextFa>
+            <rect x="224" y="88" width="61" height="30" rx="3" fill="var(--error-soft)" stroke="var(--error)" strokeWidth="2" className="anim-bar-x" />
+            <SvgTextLtr x="298" y="110" fill="var(--error)" fontSize="18" fontWeight="700" textAnchor="start">≈ 1.97 : 1</SvgTextLtr>
 
-            <SvgTextFa x="280" y="140" fill="var(--ink-2)" fontSize="15" textAnchor="middle">
+            <SvgTextFa x="280" y="164" fill="var(--ink-2)" fontSize="16" textAnchor="middle">
               بنابراین حتی تنظیم یک ضریب ثابت نیز نمی‌تواند هر دو نقطه ۰٫۵ و ۴ Gy را هم‌زمان بازتولید کند.
             </SvgTextFa>
           </svg>

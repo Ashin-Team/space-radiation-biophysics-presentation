@@ -11,8 +11,9 @@ export function Slide13LivingPause(_props: SlideProps) {
       </div>
 
       {/* Three parallel schematic timelines sharing an initial cell state */}
-      <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '14px' }}>
-        <svg viewBox="0 0 1740 440" width="100%" height="100%" style={{ maxHeight: '480px' }} role="img" aria-label="مقایسه خط زمانی مفهومی توقف موقت، پیری سلولی و مرگ سلولی" className="anim-stagger-1">
+      <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: '14px' }}>
+        <div style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <svg viewBox="0 0 1740 440" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="مقایسه خط زمانی مفهومی توقف موقت، پیری سلولی و مرگ سلولی" className="anim-stagger-1">
           {/* Common time axis direction (RTL: right is t0, left is later) */}
           <line x1="1640" y1="388" x2="120" y2="388" stroke="var(--rule-strong)" strokeWidth="1.6" />
           <polygon points="106,388 126,381 126,395" fill="var(--rule-strong)" />
@@ -95,7 +96,8 @@ export function Slide13LivingPause(_props: SlideProps) {
               پایان فعالیت زیستی و حذف سلول (برخلاف سلول پیرِ زنده)
             </SvgTextFa>
           </g>
-        </svg>
+          </svg>
+        </div>
 
         {/* Bottom context row */}
         <div

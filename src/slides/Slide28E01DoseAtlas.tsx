@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Bdi } from '../components/Bdi';
 import { EpistemicTag } from '../components/EpistemicTag';
-import { SvgTextFa, SvgTextLtr } from '../components/SvgText';
+import { SvgLtr, SvgTextFa, SvgTextLtr } from '../components/SvgText';
 import { getDoseKeyObservations, getDoseSweep, PARTICLE_STYLE, type ParticleId } from '../data/researchSelectors';
 import { resolveAssetUrl } from '../utils/formatFa';
 import type { SlideProps } from './types';
@@ -25,23 +25,25 @@ function DosePanel({
         <strong style={{ fontSize: '23px', color: 'var(--ink)' }}><Bdi>{cell}</Bdi></strong>
         <span style={{ fontSize: '16px', color: 'var(--ink-2)' }}>روز ۱۴ (<Bdi>336 h</Bdi>)</span>
       </div>
-      <svg viewBox="0 0 610 315" width="100%" style={{ flex: 1, minHeight: 0 }} role="img" aria-label={`منحنی دوز پاسخ مدل C و مشاهدات Pitcher برای ${cell}`}>
+      <svg viewBox="0 0 610 348" width="100%" style={{ flex: 1, minHeight: 0 }} role="img" aria-label={`منحنی دوز پاسخ مدل C و مشاهدات Pitcher برای ${cell}`}>
         <line x1="62" y1="270" x2="572" y2="270" stroke="var(--rule-strong)" strokeWidth="1.5" />
         <line x1="62" y1="28" x2="62" y2="270" stroke="var(--rule-strong)" strokeWidth="1.5" />
 
         {[0, 20, 40, 60, 80].map((y) => (
           <g key={y}>
             <line x1="56" y1={mapY(y)} x2="572" y2={mapY(y)} stroke="var(--chart-grid)" />
-            <SvgTextLtr x="48" y={mapY(y) + 5} fill="var(--ink-2)" fontSize="14" textAnchor="end">{y}%</SvgTextLtr>
+            <SvgTextLtr x="48" y={mapY(y) + 5} fill="var(--ink-2)" fontSize="16" textAnchor="end">{y}%</SvgTextLtr>
           </g>
         ))}
         {[0, 0.5, 1, 2, 3, 4].map((d) => (
           <g key={d}>
             <line x1={mapX(d)} y1="270" x2={mapX(d)} y2="276" stroke="var(--ink-2)" />
-            <SvgTextLtr x={mapX(d)} y="295" fill="var(--ink-2)" fontSize="14" textAnchor="middle">{d}</SvgTextLtr>
+            <SvgTextLtr x={mapX(d)} y="298" fill="var(--ink-2)" fontSize="16" textAnchor="middle">{d}</SvgTextLtr>
           </g>
         ))}
-        <SvgTextFa x="572" y="310" fill="var(--ink-2)" fontSize="14" textAnchor="start">دوز جذب‌شده (Gy)</SvgTextFa>
+        <SvgTextFa x="317" y="336" fill="var(--ink-2)" fontSize="17" textAnchor="middle">
+          دوز جذب‌شده (<SvgLtr>Gy</SvgLtr>)
+        </SvgTextFa>
 
         {/* Linked vertical dose ruler */}
         <line x1={mapX(selectedDose)} y1="30" x2={mapX(selectedDose)} y2="270" stroke="var(--sand)" strokeWidth="1.8" strokeDasharray="5 4" />
@@ -193,7 +195,7 @@ export function Slide28E01DoseAtlas({ resetToken }: SlideProps) {
       )}
 
       <div className="takeaway-line anim-stagger-2" style={{ fontSize: '21px' }}>
-        آسیب اولیه و بار تجمعی با دوز خطی‌اند؛ پاسخ مدل اشباع‌شونده است (برای <Bdi>Fe IMR-90</Bdi>: از <Bdi>21.52%</Bdi> در <Bdi>0.5 Gy</Bdi> به <Bdi>61.92%</Bdi> در <Bdi>4 Gy</Bdi>).
+        آسیب اولیه و بار تجمعی با دوز خطی‌اند؛ پاسخ مدل اشباع‌شونده است (برای <Bdi>IMR-90 Fe</Bdi>{':\u200F'} از <Bdi>21.52%</Bdi> در <Bdi>0.5 Gy</Bdi> به <Bdi>61.92%</Bdi> در <Bdi>4 Gy</Bdi>).
       </div>
     </div>
   );

@@ -12,8 +12,9 @@ export function Slide20ResearchQuestion(_props: SlideProps) {
       </div>
 
       {/* Main causal-computational spine */}
-      <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '16px' }}>
-        <svg viewBox="0 0 1740 430" width="100%" height="100%" style={{ maxHeight: '420px' }} role="img" aria-label="ستون فقرات محاسباتی مدل: تابش و دوز به N0، به N(t)، به B(t) و به S(t)" className="anim-stagger-1">
+      <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <div style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <svg viewBox="0 0 1740 430" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="ستون فقرات محاسباتی مدل: تابش و دوز به N0، به N(t)، به B(t) و به S(t)" className="anim-stagger-1">
           <rect
             x="40"
             y="24"
@@ -112,7 +113,8 @@ export function Slide20ResearchQuestion(_props: SlideProps) {
               <SvgLtr>m</SvgLtr> مجهول است؛ وارد تابع <SvgLtr>S</SvgLtr> نمی‌شود
             </SvgTextFa>
           </g>
-        </svg>
+          </svg>
+        </div>
 
         {/* Three competing models */}
         <div

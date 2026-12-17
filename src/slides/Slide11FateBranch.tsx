@@ -90,10 +90,10 @@ export function Slide11FateBranch(_props: SlideProps) {
               <circle cx="44" cy="14" r="4" fill="var(--sage)" className="anim-pulse" />
               <circle cx="32" cy="-22" r="3.5" fill="var(--sand)" className="anim-pulse" />
             </g>
-            <SvgTextFa x="515" y="492" fill="var(--sand)" fontSize="26" fontWeight="700" textAnchor="start">
+            <SvgTextFa x="545" y="492" fill="var(--sand)" fontSize="26" fontWeight="700" textAnchor="start">
               ۴. توقف پایدار تکثیر (پیری سلولی)
             </SvgTextFa>
-            <SvgTextFa x="515" y="526" fill="var(--ink-2)" fontSize="18" textAnchor="start">
+            <SvgTextFa x="545" y="526" fill="var(--ink-2)" fontSize="18" textAnchor="start">
               سلول زنده و فعال بدون تقسیم عادی (اسلایدهای ۱۳ تا ۱۶)
             </SvgTextFa>
           </g>

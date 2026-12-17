@@ -7,13 +7,13 @@ import type { SlideProps } from './types';
 
 const PARAM_META: Record<
   string,
-  { shortFa: ReactNode; svgLabel: ReactNode; stepLabel: string; noteFa: string }
+  { shortFa: ReactNode; svgLabel: ReactNode; stepLabel: string; noteFa: ReactNode }
 > = {
   f_t0: {
     shortFa: <>f<sub>0</sub></>,
     svgLabel: <>سهم سریع (f<sub>0</sub> ±0.10)</>,
     stepLabel: '±0.10 مطلق',
-    noteFa: 'تغییر مستقیم سهم مؤلفه آهسته (1−f) بر ماندگاری بلندمدت اثر می‌گذارد.',
+    noteFa: <>تغییر مستقیم سهم مؤلفه آهسته <Bdi>(1 − f)</Bdi> بر ماندگاری بلندمدت اثر می‌گذارد.</>,
   },
   y_dsb: {
     shortFa: <>Y</>,
@@ -89,18 +89,18 @@ export function Slide31E04LeverArm({ resetToken }: SlideProps) {
             تغییر پاسخ پیش‌بینی‌شده نسبت به مرجع (واحد درصد <Bdi>pp</Bdi>؛ با کلیک هر ردیف جزئیات یون‌ها نمایش داده می‌شود)
           </div>
 
-          <svg viewBox="0 0 760 320" width="100%" style={{ flex: 1, minHeight: 0 }} role="img" aria-label="نمودار تورنادوی حساسیت تک‌عاملی در IMR-90 دوز ۴ گری روز ۱۴">
+          <svg viewBox="0 0 760 348" width="100%" style={{ flex: 1, minHeight: 0 }} role="img" aria-label="نمودار تورنادوی حساسیت تک‌عاملی در IMR-90 دوز ۴ گری روز ۱۴">
             <line x1={zeroX} y1="24" x2={zeroX} y2="274" stroke="var(--ink)" strokeWidth="2" />
             {[-6, -4, -2, 0, 2, 4, 6].map((v) => {
               const x = zeroX + v * scale;
               return (
                 <g key={v}>
                   <line x1={x} y1="24" x2={x} y2="274" stroke={v === 0 ? 'var(--ink)' : 'var(--chart-grid)'} />
-                  <SvgTextLtr x={x} y="298" fill="var(--ink-2)" fontSize="15" textAnchor="middle">{v > 0 ? `+${v}` : v}</SvgTextLtr>
+                  <SvgTextLtr x={x} y="298" fill="var(--ink-2)" fontSize="16" textAnchor="middle">{v > 0 ? `+${v}` : v}</SvgTextLtr>
                 </g>
               );
             })}
-            <SvgTextFa x={zeroX} y="316" fill="var(--ink-2)" fontSize="14" textAnchor="middle">
+            <SvgTextFa x={zeroX} y="334" fill="var(--ink-2)" fontSize="16" textAnchor="middle">
               تغییر در پاسخ پیش‌بینی‌شده (واحد درصد)
             </SvgTextFa>
 
@@ -221,7 +221,7 @@ export function Slide31E04LeverArm({ resetToken }: SlideProps) {
               سناریوی حساسیت پس از مشاهده داده‌ها؛ جایگزین مدل مرجع نیست
             </div>
             <div style={{ fontSize: '18px', lineHeight: 1.55 }}>
-              کاهش فرضی <Bdi>f</Bdi> همه یون‌ها به میزان <Bdi>−0.20</Bdi>، <Bdi>RMSE</Bdi> مدل <Bdi>C</Bdi> را از{' '}
+              کاهش فرضی <Bdi>f</Bdi> همه یون‌ها به میزان <Bdi>-0.20</Bdi> (<Bdi>f - 0.20</Bdi>)، خطای <Bdi>RMSE</Bdi> مدل <Bdi>C</Bdi> را از{' '}
               <Bdi>20.29</Bdi> به <Bdi>{postHoc.c_rmse_pooled_pp.toFixed(2)} pp</Bdi> می‌رساند؛ اما این تغییر پس از دیدن خطا انتخاب شده و به دلیل خطر بیش‌برازش جایگزین مرجع نمی‌شود.
             </div>
           </div>

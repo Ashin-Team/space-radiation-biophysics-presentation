@@ -58,7 +58,9 @@ const report = {
   externalRequests: [],
   failedRequests: [],
   katexErrors: [],
+  smallKatex: [],
   overflows: [],
+  centeringFailures: [],
   rehearsal: {},
 };
 
@@ -93,35 +95,84 @@ try {
     await page.goto(`${baseUrl}#/slide/${id}`, { waitUntil: 'networkidle' });
     await page.waitForTimeout(820);
 
-    const check = await page.evaluate(() => ({
-      katexErrors: document.querySelectorAll('.katex-error').length,
-      hOverflow: document.documentElement.scrollWidth > window.innerWidth,
-      title: document.querySelector('.slide-title, h1')?.textContent?.trim() ?? '',
-    }));
+    const check = await page.evaluate(() => {
+      const stage = document.querySelector('.deck-stage-frame');
+      const rect = stage?.getBoundingClientRect();
+      const katexSizes = Array.from(document.querySelectorAll('.katex-wrap .katex')).map((el) =>
+        parseFloat(getComputedStyle(el).fontSize)
+      );
+      return {
+        katexErrors: document.querySelectorAll('.katex-error').length,
+        smallKatex: katexSizes.filter((s) => s < 20),
+        hOverflow: document.documentElement.scrollWidth > window.innerWidth,
+        centeringOk: rect
+          ? rect.left >= -1 && rect.right <= window.innerWidth + 1 && rect.top >= -1 && rect.bottom <= window.innerHeight + 1
+          : false,
+        rect: rect ? { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom } : null,
+      };
+    });
     if (check.katexErrors > 0) report.katexErrors.push({ slide: id, count: check.katexErrors });
+    if (check.smallKatex.length > 0) report.smallKatex.push({ slide: id, sizes: check.smallKatex });
     if (check.hOverflow) report.overflows.push({ slide: id, viewport: '1920x1080' });
+    if (!check.centeringOk) report.centeringFailures.push({ slide: id, viewport: '1920x1080', rect: check.rect });
 
     await page.screenshot({ path: path.join(SHOT_DIR, '1920', `slide_${id}.png`) });
   }
 
-  // 2. Capture all 33 slides at 1280x720
+  // 2. Capture all 33 slides at 1280x720 + check centering at 1280x720 & 1440x900
   await page.setViewportSize({ width: 1280, height: 720 });
   for (let i = 1; i <= 33; i++) {
     const id = String(i).padStart(2, '0');
     await page.goto(`${baseUrl}#/slide/${id}`, { waitUntil: 'networkidle' });
     await page.waitForTimeout(600);
-    const hOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
-    if (hOverflow) report.overflows.push({ slide: id, viewport: '1280x720' });
+    const check1280 = await page.evaluate(() => {
+      const rect = document.querySelector('.deck-stage-frame')?.getBoundingClientRect();
+      return {
+        hOverflow: document.documentElement.scrollWidth > window.innerWidth,
+        centeringOk: rect
+          ? rect.left >= -1 && rect.right <= window.innerWidth + 1 && rect.top >= -1 && rect.bottom <= window.innerHeight + 1
+          : false,
+        rect: rect ? { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom } : null,
+      };
+    });
+    if (check1280.hOverflow) report.overflows.push({ slide: id, viewport: '1280x720' });
+    if (!check1280.centeringOk) report.centeringFailures.push({ slide: id, viewport: '1280x720', rect: check1280.rect });
     await page.screenshot({ path: path.join(SHOT_DIR, '1280', `slide_${id}.png`) });
+  }
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const id of ['01', '08', '21', '26', '32', '33']) {
+    await page.goto(`${baseUrl}#/slide/${id}`, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(450);
+    const check1440 = await page.evaluate(() => {
+      const rect = document.querySelector('.deck-stage-frame')?.getBoundingClientRect();
+      return {
+        centeringOk: rect
+          ? rect.left >= -1 && rect.right <= window.innerWidth + 1 && rect.top >= -1 && rect.bottom <= window.innerHeight + 1
+          : false,
+        rect: rect ? { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom } : null,
+      };
+    });
+    if (!check1440.centeringOk) report.centeringFailures.push({ slide: id, viewport: '1440x900', rect: check1440.rect });
   }
 
   // 3. Interactive state checks (no cue-blocking!)
   await page.setViewportSize({ width: 1920, height: 1080 });
 
+  // Slide 01 live particle switcher
+  await page.goto(`${baseUrl}#/slide/01`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(550);
+  await page.getByRole('button', { name: /پروتون \(H\)/ }).click();
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: path.join(SHOT_DIR, 'cues', 'slide_01_proton.png') });
+  await page.getByRole('button', { name: /گاما \(γ\)/ }).click();
+  await page.waitForTimeout(200);
+  await page.getByRole('button', { name: /آهن \(Fe\)/ }).click();
+
   // Slide 09 ROI preset
   await page.goto(`${baseUrl}#/slide/09`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(550);
-  await page.getByRole('button', { name: 'Fe — ۳۰ دقیقه' }).click();
+  await page.getByRole('button', { name: /آهن \(Fe\) · ۳۰ دقیقه/ }).click();
   await page.waitForTimeout(250);
   await page.screenshot({ path: path.join(SHOT_DIR, 'cues', 'slide_09_roi_fe30.png') });
 
@@ -161,7 +212,7 @@ try {
   await page.screenshot({ path: path.join(SHOT_DIR, 'modes', 'overview_modal.png') });
   await page.getByRole('button', { name: /حالت روشن پروژکتور/ }).click();
   await page.keyboard.press('Escape');
-  for (const id of ['01', '03', '05', '07', '08', '09', '17', '25', '30', '32', '33']) {
+  for (const id of ['01', '03', '05', '07', '08', '09', '14', '17', '21', '25', '26', '27', '30', '32', '33']) {
     await page.goto(`${baseUrl}#/slide/${id}`, { waitUntil: 'networkidle' });
     await page.waitForTimeout(600);
     await page.screenshot({ path: path.join(SHOT_DIR, 'modes', `light_${id}.png`) });
@@ -184,7 +235,7 @@ try {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto(`${baseUrl}#/slide/01`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(400);
-  await page.getByRole('button', { name: /فصل سوم — سینا/ }).click();
+  await page.getByRole('button', { name: /مدل و آزمون فرضیه/ }).click();
   await page.waitForTimeout(250);
   report.rehearsal.coverNavToSinaHash = await page.evaluate(() => window.location.hash);
 
@@ -201,11 +252,11 @@ try {
 
   await page.goto(`${baseUrl}#/slide/01`, { waitUntil: 'networkidle' });
   for (let i = 1; i < 33; i++) {
-    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowLeft');
   }
   report.rehearsal.endHashAfterForward = await page.evaluate(() => window.location.hash);
   for (let i = 33; i > 1; i--) {
-    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowRight');
   }
   report.rehearsal.startHashAfterBackward = await page.evaluate(() => window.location.hash);
 

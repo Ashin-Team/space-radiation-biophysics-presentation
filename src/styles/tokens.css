@@ -27,6 +27,7 @@
   --ion-h: #8CB8D6;
   --ion-he: #9DAE9A;
   --ion-c: #D79D8B;
+  --card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 [data-theme='light'] {
@@ -57,6 +58,7 @@
   --ion-h: #245B82;
   --ion-he: #4B6650;
   --ion-c: #A64D3A;
+  --card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.55);
 }
 
 :root {
@@ -70,13 +72,19 @@
   --safe-top: 64px;
   --safe-bottom: 84px;
 
-  --t-display: 64px;
-  --t-title: 56px;
-  --t-subtitle: 40px;
-  --t-body: 32px;
-  --t-label: 26px;
+  --t-display: 60px;
+  --t-title: 48px;
+  --t-subtitle: 26px;
+  --t-card-head: 23px;
+  --t-body: 22px;
+  --t-label: 19px;
+  --t-caption: 18px;
+  --t-tick: 16px;
   --t-source: 21px;
   --t-micro: 18px;
+
+  --radius-card: 6px;
+  --radius-ctrl: 4px;
 
   --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-fast: 220ms;

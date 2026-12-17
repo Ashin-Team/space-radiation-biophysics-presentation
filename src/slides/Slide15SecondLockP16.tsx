@@ -13,12 +13,12 @@ export function Slide15SecondLockP16(_props: SlideProps) {
 
       {/* Exact same endpoint geometry as Slide 14 */}
       <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-        <svg viewBox="0 0 1740 470" width="100%" height="100%" role="img" aria-label="همگرایی مسیر p16 بر Cyclin D-CDK4/6 و مسیر p53/p21 روی RB و E2F" className="anim-stagger-1">
+        <svg viewBox="0 0 1740 505" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="همگرایی مسیر p16 بر Cyclin D-CDK4/6 و مسیر p53/p21 روی RB و E2F" className="anim-stagger-1">
           {/* Left third: IDENTICAL G1 -> S cycle arc & gate */}
-          <g transform="translate(275, 290)">
+          <g transform="translate(275, 292)">
             <path d="M 140 -115 A 165 165 0 1 0 140 115" fill="none" stroke="var(--rule-strong)" strokeWidth="4" />
-            <SvgTextLtr x="-15" y="-135" fill="var(--ink-2)" fontSize="24" fontWeight="700" textAnchor="middle">G1</SvgTextLtr>
-            <SvgTextFa x="-15" y="158" fill="var(--error)" fontSize="23" fontWeight="700" textAnchor="middle">
+            <SvgTextLtr x="-15" y="-122" fill="var(--ink-2)" fontSize="24" fontWeight="700" textAnchor="middle">G1</SvgTextLtr>
+            <SvgTextFa x="-15" y="198" fill="var(--error)" fontSize="23" fontWeight="700" textAnchor="middle">
               فاز <SvgLtr>S</SvgLtr> و همانندسازی <SvgLtr>DNA</SvgLtr>
             </SvgTextFa>
             <line x1="-15" y1="-50" x2="-15" y2="52" stroke="var(--error)" strokeWidth="5" />

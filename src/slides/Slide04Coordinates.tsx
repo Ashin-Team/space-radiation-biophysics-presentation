@@ -13,8 +13,17 @@ export function Slide04Coordinates(_props: SlideProps) {
       </div>
 
       {/* Calibrated measurement plate */}
-      <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: '18px', justifyContent: 'center' }}>
-        <svg viewBox="0 0 1740 420" width="100%" height="62%" role="img" aria-label="لوح اندازه‌گیری برای انرژی جنبشی، دوز جذب‌شده و انتقال خطی انرژی" className="anim-stagger-1">
+      <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: '14px' }}>
+        <div style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <svg
+            viewBox="0 0 1740 420"
+            width="100%"
+            height="100%"
+            preserveAspectRatio="xMidYMid meet"
+            role="img"
+            aria-label="لوح اندازه‌گیری برای انرژی جنبشی، دوز جذب‌شده و انتقال خطی انرژی"
+            className="anim-stagger-1"
+          >
           {/* Incident ion energy reservoir (E) */}
           <g>
             <rect x="60" y="90" width="290" height="136" fill="var(--surface)" stroke="var(--sand)" strokeWidth="2.2" />
@@ -88,7 +97,8 @@ export function Slide04Coordinates(_props: SlideProps) {
               بازه مسیر <SvgLtr>Δx</SvgLtr> ← انتقال خطی انرژی: <SvgLtr>LET ≈ −dE/dx (keV/µm)</SvgLtr>
             </SvgTextFa>
           </g>
-        </svg>
+          </svg>
+        </div>
 
         {/* Bottom comparison: same dose, different spatial distribution */}
         <div
@@ -137,6 +147,7 @@ export function Slide04Coordinates(_props: SlideProps) {
             <MathBlock
               tex={String.raw`D = \frac{E_{\mathrm{abs}}}{m_{\mathrm{target}}},\qquad L \simeq -\frac{dE}{dx}`}
               display
+              size="md"
             />
           </div>
         </div>

@@ -27,7 +27,7 @@ export function Slide22ConservedCounts(_props: SlideProps) {
             </span>
           </div>
 
-          <svg viewBox="0 0 1640 205" width="100%" height="185" role="img" aria-label="۵ شکست DSB در ۳ محل شکست که ۱ محل آن خوشه‌ای با ۳ شکست است">
+          <svg viewBox="0 0 1640 205" width="100%" height="215" role="img" aria-label="۵ شکست DSB در ۳ محل شکست که ۱ محل آن خوشه‌ای با ۳ شکست است">
             <line x1="50" y1="68" x2="1590" y2="68" stroke="var(--ink)" strokeWidth="4" strokeDasharray="190 24 270 24 440 24 46 24 46 24 500" />
             <line x1="50" y1="132" x2="1590" y2="132" stroke="var(--ink)" strokeWidth="4" strokeDasharray="190 24 270 24 440 24 46 24 46 24 500" />
 
@@ -86,20 +86,25 @@ export function Slide22ConservedCounts(_props: SlideProps) {
           <div
             style={{
               border: '1px solid var(--rule-quiet)',
+              borderRadius: 'var(--radius-card)',
               background: 'var(--bg)',
               padding: '20px 24px',
               display: 'flex',
               flexDirection: 'column',
-              justifyContent: 'space-between',
+              gap: '16px',
+              minHeight: 0,
             }}
           >
             <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--sand)' }}>
               رابطه نسبت خوشه‌ای (حذف <Bdi>G</Bdi> و <Bdi>D</Bdi> در نسبت بازده)
             </div>
-            <MathBlock
-              tex={String.raw`N_{\mathrm{site},0} = GDY_{\mathrm{site},z},\quad N_{\mathrm{cluster},0} = GDY_{\mathrm{cluster},z},\quad C_z = \frac{Y_{\mathrm{cluster},z}}{Y_{\mathrm{site},z}}`}
-              display
-            />
+            <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <MathBlock
+                size="lg"
+                tex={String.raw`N_{\mathrm{site},0} = GDY_{\mathrm{site},z},\quad N_{\mathrm{cluster},0} = GDY_{\mathrm{cluster},z},\quad C_z = \frac{Y_{\mathrm{cluster},z}}{Y_{\mathrm{site},z}}`}
+                display
+              />
+            </div>
             <div style={{ fontSize: '19px', color: 'var(--ink-2)', lineHeight: 1.6 }}>
               در دوز صفر، هر دو شمارش صفرند و نسبت شمارش‌ها <Bdi>0/0</Bdi> تعریف نمی‌شود؛ ولی نسبت بازده‌های مرجع{' '}
               <Bdi>
@@ -112,11 +117,14 @@ export function Slide22ConservedCounts(_props: SlideProps) {
           <div
             style={{
               border: '1px solid var(--rule-strong)',
+              borderRadius: 'var(--radius-card)',
               background: 'var(--surface)',
+              boxShadow: 'var(--card-highlight)',
               padding: '20px 24px',
               display: 'flex',
               flexDirection: 'column',
-              justifyContent: 'space-between',
+              gap: '16px',
+              minHeight: 0,
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
@@ -126,13 +134,13 @@ export function Slide22ConservedCounts(_props: SlideProps) {
               <span style={{ fontSize: '17px', color: 'var(--error)' }}>خروجی توصیفی؛ وارد تابع پیری نمی‌شود</span>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginBlock: '10px' }}>
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '18px', justifyContent: 'center' }}>
               {pipeline.map((row) => {
                 const pct = row.cluster_yield_ratio !== null ? row.cluster_yield_ratio * 100 : null;
                 return (
                   <div key={row.particle} style={{ display: 'grid', gridTemplateColumns: '110px 1fr 195px', gap: '12px', alignItems: 'center' }}>
                     <span style={{ fontWeight: 700, fontSize: '20px' }}><Bdi>{row.particle}</Bdi></span>
-                    <div style={{ height: '20px', background: 'var(--bg)', border: '1px solid var(--rule-quiet)', position: 'relative' }}>
+                    <div style={{ height: '24px', background: 'var(--bg)', border: '1px solid var(--rule-quiet)', borderRadius: '3px', position: 'relative' }}>
                       {pct !== null ? (
                         <div
                           className="anim-bar-x"

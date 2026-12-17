@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Bdi } from '../components/Bdi';
 import { EpistemicTag } from '../components/EpistemicTag';
 import { MathBlock } from '../components/MathBlock';
-import { SvgTextFa, SvgTextLtr } from '../components/SvgText';
+import { SvgLtr, SvgTextFa, SvgTextLtr } from '../components/SvgText';
 import { RESEARCH_DATA } from '../data/generated/researchData';
 import { getE05Cases, getE05OverallMetrics } from '../data/researchSelectors';
 import type { SlideProps } from './types';
@@ -39,7 +39,7 @@ export function Slide32E05ResidualStage({ resetToken }: SlideProps) {
             <span style={{ color: 'var(--sage)', fontWeight: 700 }}>■ مدل <Bdi>B</Bdi></span>
             <span style={{ color: 'var(--sand)', fontWeight: 700 }}>▲ مدل <Bdi>C</Bdi></span>
             <span style={{ color: 'var(--error)', fontWeight: 700 }}>
-              ▲ کم‌برآورد بزرگ مدل <Bdi>C</Bdi> (<bdi dir="ltr">e &lt; −30 pp</bdi>)
+              ▲ کم‌برآورد بزرگ مدل <Bdi>C</Bdi> <Bdi>(e &lt; -30 pp)</Bdi>
             </span>
           </div>
         </div>
@@ -70,19 +70,23 @@ export function Slide32E05ResidualStage({ resetToken }: SlideProps) {
             minHeight: 0,
           }}
         >
-          <svg viewBox="0 0 470 465" width="100%" style={{ flex: 1, minHeight: 0, maxHeight: '590px' }} role="img" aria-label="نمودار مربع پیش‌بینی در برابر مشاهده روی ۱۲ شرط یونی با خط y=x">
+          <svg viewBox="0 0 470 480" width="100%" style={{ flex: 1, minHeight: 0 }} role="img" aria-label="نمودار مربع پیش‌بینی در برابر مشاهده روی ۱۲ شرط یونی با خط y=x">
             <line x1="65" y1="410" x2="430" y2="410" stroke="var(--rule-strong)" strokeWidth="1.5" />
             <line x1="65" y1="45" x2="65" y2="410" stroke="var(--rule-strong)" strokeWidth="1.5" />
             {[0, 20, 40, 60, 80].map((v) => (
               <g key={v}>
                 <line x1="60" y1={mapScatterY(v)} x2="430" y2={mapScatterY(v)} stroke="var(--chart-grid)" />
                 <line x1={mapScatter(v)} y1="45" x2={mapScatter(v)} y2="415" stroke="var(--chart-grid)" />
-                <SvgTextLtr x="52" y={mapScatterY(v) + 4} fill="var(--ink-2)" fontSize="13" textAnchor="end">{v}</SvgTextLtr>
-                <SvgTextLtr x={mapScatter(v)} y="432" fill="var(--ink-2)" fontSize="13" textAnchor="middle">{v}</SvgTextLtr>
+                <SvgTextLtr x="52" y={mapScatterY(v) + 5} fill="var(--ink-2)" fontSize="15" textAnchor="end">{v}</SvgTextLtr>
+                <SvgTextLtr x={mapScatter(v)} y="434" fill="var(--ink-2)" fontSize="15" textAnchor="middle">{v}</SvgTextLtr>
               </g>
             ))}
-            <SvgTextFa x="248" y="454" fill="var(--ink-2)" fontSize="14" textAnchor="middle">مشاهده تقریبی Pitcher (%)</SvgTextFa>
-            <SvgTextFa x="18" y="228" fill="var(--ink-2)" fontSize="14" transform="rotate(-90 18 228)" textAnchor="middle">پیش‌بینی مدل (%)</SvgTextFa>
+            <SvgTextFa x="248" y="466" fill="var(--ink-2)" fontSize="16" textAnchor="middle">
+              مشاهده تقریبی <SvgLtr>Pitcher (%)</SvgLtr>
+            </SvgTextFa>
+            <SvgTextFa x="18" y="228" fill="var(--ink-2)" fontSize="16" transform="rotate(-90 18 228)" textAnchor="middle">
+              پیش‌بینی مدل (<SvgLtr>%</SvgLtr>)
+            </SvgTextFa>
 
             {/* y = x ideal diagonal */}
             <line x1={mapScatter(0)} y1={mapScatterY(0)} x2={mapScatter(85)} y2={mapScatterY(85)} stroke="var(--sand)" strokeWidth="1.6" strokeDasharray="6 4" />
@@ -118,9 +122,12 @@ export function Slide32E05ResidualStage({ resetToken }: SlideProps) {
             <strong style={{ color: 'var(--sand)' }}>
               <Bdi>{active.cell_type} | {active.particle} {active.dose_gy} Gy</Bdi>
             </strong>
-            <Bdi className="num-tabular">
-              مشاهده: {active.observed_percent.toFixed(1)}% | A: {active.pred_a_percent.toFixed(2)}% ({active.residual_a_pp.toFixed(2)}) | B: {active.pred_b_percent.toFixed(2)}% ({active.residual_b_pp.toFixed(2)}) | C: {active.pred_c_percent.toFixed(2)}% ({active.residual_c_pp.toFixed(2)})
-            </Bdi>
+            <span className="num-tabular">
+              مشاهده: <Bdi>{active.observed_percent.toFixed(1)}%</Bdi> |{' '}
+              <Bdi>
+                A: {active.pred_a_percent.toFixed(2)}% ({active.residual_a_pp.toFixed(2)}) | B: {active.pred_b_percent.toFixed(2)}% ({active.residual_b_pp.toFixed(2)}) | C: {active.pred_c_percent.toFixed(2)}% ({active.residual_c_pp.toFixed(2)})
+              </Bdi>
+            </span>
           </div>
         </div>
 
@@ -175,8 +182,8 @@ export function Slide32E05ResidualStage({ resetToken }: SlideProps) {
               padding: '10px 14px',
             }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px', fontSize: '17px' }}>
-              <MathBlock tex={String.raw`e_i = 100(S_{\mathrm{pred},i} - S_{\mathrm{obs},i}),\quad \mathrm{MAE}=\frac{1}{n}\sum |e_i|,\quad \mathrm{RMSE}=\sqrt{\frac{1}{n}\sum e_i^2}`} />
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px', fontSize: '17px' }}>
+              <MathBlock size="md" tex={String.raw`e_i = 100(S_{\mathrm{pred},i} - S_{\mathrm{obs},i}),\quad \mathrm{MAE}=\frac{1}{n}\sum |e_i|,\quad \mathrm{RMSE}=\sqrt{\frac{1}{n}\sum e_i^2}`} />
             </div>
             <table className="data-table" style={{ fontSize: '17px' }}>
               <thead>
@@ -195,13 +202,17 @@ export function Slide32E05ResidualStage({ resetToken }: SlideProps) {
                     <td className="num-tabular" style={{ padding: '6px 10px', fontSize: '18px' }}><Bdi>{m.rmse_pp.toFixed(2)}</Bdi></td>
                     <td className="num-tabular" style={{ padding: '6px 10px', fontSize: '18px' }}><Bdi>{m.mae_pp.toFixed(2)}</Bdi></td>
                     <td className="num-tabular" style={{ padding: '6px 10px', fontSize: '18px' }}><Bdi>{m.mean_signed_bias_pp.toFixed(2)}</Bdi></td>
-                    <td style={{ padding: '6px 10px', fontSize: '15px', color: 'var(--ink-2)' }}>
+                    <td style={{ padding: '6px 10px', fontSize: '16px', color: 'var(--ink-2)' }}>
                       {m.model_id === 'B'
-                        ? `کمترین خطای کل (پروتون: ${RESEARCH_DATA.e05MetricsSummary.find((r) => r.group_value === 'H' && r.model_id === 'B')!.rmse_pp.toFixed(2)})`
+                        ? (
+                          <>
+                            کمترین خطای کل (پروتون: <Bdi>{RESEARCH_DATA.e05MetricsSummary.find((r) => r.group_value === 'H' && r.model_id === 'B')!.rmse_pp.toFixed(2)}</Bdi>)
+                          </>
+                        )
                         : m.model_id === 'C'
                           ? (
                             <>
-                              <bdi dir="ltr">Fe: 21.39 (&lt; B)</bdi> ولی <bdi dir="ltr">H: 26.83 (&gt; B)</bdi>
+                              در <Bdi>Fe</Bdi>: <Bdi>21.39</Bdi> (بهتر از <Bdi>B</Bdi>)؛ در <Bdi>H</Bdi>: <Bdi>26.83</Bdi> (بدتر از <Bdi>B</Bdi>)
                             </>
                           )
                           : 'وابسته به دوز تنها'}

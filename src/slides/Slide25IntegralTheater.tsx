@@ -186,18 +186,14 @@ export function Slide25IntegralTheater({ resetToken }: SlideProps) {
 
         {/* Right column: Closed integral math + BiDi-clean equal-area rectangle comparison */}
         <div className="anim-stagger-2" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '12px' }}>
-          <div style={{ border: '1px solid var(--rule-strong)', background: 'var(--surface)', padding: '18px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <div style={{ border: '1px solid var(--rule-strong)', borderRadius: 'var(--radius-card)', background: 'var(--surface)', boxShadow: 'var(--card-highlight)', padding: '18px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--sand)' }}>رابطه بسته انتگرال بار آسیب</div>
-            <MathBlock tex={String.raw`B(t) = \int_0^t N(u)\,du = N_0 H_z(t)`} display />
-            <MathBlock tex={String.raw`H_z(t) = \frac{f(1-e^{-k_f t})}{k_f} + \frac{(1-f)(1-e^{-k_s t})}{k_s}`} display />
-            <div style={{ borderTop: '1px solid var(--rule-quiet)', paddingTop: '10px', fontSize: '18px', color: 'var(--ink-2)', lineHeight: 1.6 }}>
-              حد مجانبی{' '}
-              <Bdi>
-                H<sub>∞</sub> = f/k<sub>f</sub> + (1−f)/k<sub>s</sub> ≈ {hInf.toFixed(2)} h
-              </Bdi>
-              : به همین دلیل حتی وقتی{' '}
-              <Bdi>N(336 h) ≈ 4.09×10⁻⁹</Bdi>{' '}
-              ناچیز می‌شود، بار تجمعی تاریخچه (<Bdi>1015.88</Bdi>) حفظ می‌ماند.
+            <MathBlock size="lg" tex={String.raw`B(t) = \int_0^t N(u)\,du = N_0 H_z(t)`} display />
+            <MathBlock size="md" tex={String.raw`H_z(t) = \frac{f(1-e^{-k_f t})}{k_f} + \frac{(1-f)(1-e^{-k_s t})}{k_s}`} display />
+            <div style={{ borderTop: '1px solid var(--rule-quiet)', paddingTop: '10px', fontSize: '18px', color: 'var(--ink-2)', lineHeight: 1.65 }}>
+              حد مجانبی برابر{' '}
+              <MathBlock size="inline" tex={String.raw`H_\infty = f/k_f + (1-f)/k_s \approx ${hInf.toFixed(2)}\,\mathrm{h}`} />{' '}
+              است؛ به همین دلیل حتی وقتی <Bdi>N(336 h) ≈ 4.09×10⁻⁹</Bdi> ناچیز می‌شود، بار تجمعی تاریخچه (<Bdi>1015.88</Bdi>) حفظ می‌ماند.
             </div>
           </div>
 
@@ -205,6 +201,7 @@ export function Slide25IntegralTheater({ resetToken }: SlideProps) {
           <div
             style={{
               border: '1px solid var(--rule-quiet)',
+              borderRadius: 'var(--radius-card)',
               background: 'var(--bg)',
               padding: '14px 18px',
               display: 'flex',
@@ -218,16 +215,20 @@ export function Slide25IntegralTheater({ resetToken }: SlideProps) {
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', alignItems: 'end' }}>
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
-                <svg viewBox="0 0 240 62" width="100%" height="58" aria-hidden="true">
-                  <rect x="10" y="32" width="220" height="24" fill="var(--sand-soft)" stroke="var(--sand)" strokeWidth="1.8" />
+                <svg viewBox="0 0 240 76" width="100%" height="74" aria-hidden="true">
+                  <line x1="12" y1="64" x2="228" y2="64" stroke="var(--rule-strong)" strokeWidth="1.2" />
+                  <rect x="16" y="34" width="208" height="28" fill="var(--sand-soft)" stroke="var(--sand)" strokeWidth="2" />
+                  <SvgTextLtr x="120" y="53" fill="var(--sand)" fontSize="14" fontWeight="700" textAnchor="middle">10 h × 1</SvgTextLtr>
                 </svg>
                 <div style={{ fontSize: '17px', color: 'var(--ink-2)', textAlign: 'center' }}>
                   ۱ شکست × ۱۰ ساعت (<Bdi>1 × 10 = 10</Bdi>)
                 </div>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
-                <svg viewBox="0 0 240 62" width="100%" height="58" aria-hidden="true">
-                  <rect x="92" y="6" width="56" height="50" fill="var(--sage-soft)" stroke="var(--sage)" strokeWidth="1.8" />
+                <svg viewBox="0 0 240 76" width="100%" height="74" aria-hidden="true">
+                  <line x1="12" y1="64" x2="228" y2="64" stroke="var(--rule-strong)" strokeWidth="1.2" />
+                  <rect x="90" y="6" width="60" height="56" fill="var(--sage-soft)" stroke="var(--sage)" strokeWidth="2" />
+                  <SvgTextLtr x="120" y="39" fill="var(--sage)" fontSize="14" fontWeight="700" textAnchor="middle">1 h × 10</SvgTextLtr>
                 </svg>
                 <div style={{ fontSize: '17px', color: 'var(--ink-2)', textAlign: 'center' }}>
                   ۱۰ شکست × ۱ ساعت (<Bdi>10 × 1 = 10</Bdi>)

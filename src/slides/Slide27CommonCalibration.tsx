@@ -1,7 +1,7 @@
 import { Bdi } from '../components/Bdi';
 import { EpistemicTag } from '../components/EpistemicTag';
 import { MathBlock } from '../components/MathBlock';
-import { SvgTextFa, SvgTextLtr } from '../components/SvgText';
+import { SvgLtr, SvgTextFa, SvgTextLtr } from '../components/SvgText';
 import { RESEARCH_DATA } from '../data/generated/researchData';
 import { getDoseSweep } from '../data/researchSelectors';
 import type { SlideProps } from './types';
@@ -31,19 +31,24 @@ function CalibrationMiniPlot({
           <Bdi>s₀ = {(s0 * 100).toFixed(1)}% | D₅₀ = {d50.toFixed(3)} Gy | B₅₀ = {b50.toFixed(2)}</Bdi>
         </span>
       </div>
-      <svg viewBox="0 0 470 210" width="100%" height="200" role="img" aria-label={`نمودار کالیبراسیون گاما برای ${cell}`}>
+      <svg viewBox="0 0 470 255" width="100%" height="238" role="img" aria-label={`نمودار کالیبراسیون گاما برای ${cell}`}>
         <line x1="60" y1="178" x2="440" y2="178" stroke="var(--rule-strong)" />
         <line x1="60" y1="24" x2="60" y2="178" stroke="var(--rule-strong)" />
         {[0, 15, 30, 45].map((y) => (
           <g key={y}>
             <line x1="55" y1={mapY(y)} x2="440" y2={mapY(y)} stroke="var(--chart-grid)" />
-            <SvgTextLtr x="50" y={mapY(y) + 4} fill="var(--ink-2)" fontSize="13" textAnchor="end">{y}%</SvgTextLtr>
+            <SvgTextLtr x="50" y={mapY(y) + 5} fill="var(--ink-2)" fontSize="15" textAnchor="end">{y}%</SvgTextLtr>
           </g>
         ))}
         {[0, 0.5, 2, 4].map((d) => (
-          <SvgTextLtr key={d} x={mapX(d)} y="198" fill="var(--ink-2)" fontSize="13" textAnchor="middle">{d}</SvgTextLtr>
+          <g key={d}>
+            <line x1={mapX(d)} y1="178" x2={mapX(d)} y2="184" stroke="var(--ink-2)" />
+            <SvgTextLtr x={mapX(d)} y="206" fill="var(--ink-2)" fontSize="16" textAnchor="middle">{d}</SvgTextLtr>
+          </g>
         ))}
-        <SvgTextFa x="440" y="200" fill="var(--ink-2)" fontSize="13" textAnchor="start">دوز (Gy)</SvgTextFa>
+        <SvgTextFa x="250" y="242" fill="var(--ink-2)" fontSize="16" textAnchor="middle">
+          دوز (<SvgLtr>Gy</SvgLtr>)
+        </SvgTextFa>
 
         {/* Fitted gamma curve */}
         <path d={curve} fill="none" stroke="var(--ink)" strokeWidth="2.6" pathLength={100} className="anim-draw" />
@@ -64,9 +69,22 @@ function CalibrationMiniPlot({
             />
             <circle cx={mapX(row.dose_gy)} cy={mapY(row.observed_percent)} r="5.5" fill="var(--sand)" />
             {cell === 'IMR-90' && row.dose_gy === 0.5 ? (
-              <SvgTextFa x={mapX(row.dose_gy) + 12} y={mapY(row.observed_percent) - 6} fill="var(--error)" fontSize="13" fontWeight="700" textAnchor="end">
-                خطا: {row.residual_pp.toFixed(2)} pp
-              </SvgTextFa>
+              <g>
+                <rect
+                  x={mapX(row.dose_gy) + 6}
+                  y={mapY(row.observed_percent) - 42}
+                  width="126"
+                  height="26"
+                  rx="4"
+                  fill="var(--bg)"
+                  fillOpacity="0.92"
+                  stroke="var(--error)"
+                  strokeWidth="1"
+                />
+                <SvgTextFa x={mapX(row.dose_gy) + 69} y={mapY(row.observed_percent) - 24} fill="var(--error)" fontSize="15" fontWeight="700" textAnchor="middle">
+                  خطا: <SvgLtr>{row.residual_pp.toFixed(2)} pp</SvgLtr>
+                </SvgTextFa>
+              </g>
             ) : null}
           </g>
         ))}
@@ -143,7 +161,7 @@ export function Slide27CommonCalibration(_props: SlideProps) {
               }}
             >
               <span style={{ fontSize: '19px', fontWeight: 600 }}>{m.name}</span>
-              <MathBlock tex={m.tex} />
+              <MathBlock size="md" tex={m.tex} />
             </div>
           ))}
         </div>
@@ -152,8 +170,8 @@ export function Slide27CommonCalibration(_props: SlideProps) {
           <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--ink)' }}>
             تابع پاسخ مشترک هر سه مدل:
           </div>
-          <MathBlock tex={String.raw`S = s_0 + (1 - s_0)\frac{x}{D_{50} + x}`} display />
-          <MathBlock tex={String.raw`B_{50} = D_{50}\,G\,Y_\gamma\,H_\gamma(336\mathrm{h})`} display />
+          <MathBlock size="lg" tex={String.raw`S = s_0 + (1 - s_0)\frac{x}{D_{50} + x}`} display />
+          <MathBlock size="lg" tex={String.raw`B_{50} = D_{50}\,G\,Y_\gamma\,H_\gamma(336\mathrm{h})`} display />
           <div style={{ fontSize: '18px', color: 'var(--ink-2)', lineHeight: 1.6 }}>
             نرمال‌سازی گاما باعث می‌شود هر سه مدل برای گاما خروجی یکسان بدهند؛ تفاوت فقط روی ۱۲ شرط یونی ظاهر می‌شود (ارزیابی نگهداری‌شده است، نه اعتبارسنجی مستقل کور؛ مقادیر{' '}
             <Bdi>D₅₀</Bdi> برون‌یابی از دو دوز غیرصفرند).

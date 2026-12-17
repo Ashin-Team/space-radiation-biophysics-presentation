@@ -239,9 +239,10 @@ export function Slide07TrackCluster({ reducedMotion, theme }: SlideProps) {
           style={{
             display: 'flex',
             flexDirection: 'column',
-            justifyContent: 'space-between',
-            gap: '16px',
+            gap: '14px',
+            minHeight: 0,
             border: '1px solid var(--sand)',
+            borderRadius: 'var(--radius-card)',
             background: 'var(--surface)',
             padding: '22px',
           }}
@@ -250,44 +251,53 @@ export function Slide07TrackCluster({ reducedMotion, theme }: SlideProps) {
             <span style={{ fontSize: '24px', fontWeight: 700, color: 'var(--sand)' }}>
               نمای نزدیک خوشه ضایعات
             </span>
-            <span style={{ fontSize: '17px', color: 'var(--ink-2)' }}>هم‌مقیاس نیست</span>
+            <span style={{ fontSize: '18px', color: 'var(--ink-2)' }}>هم‌مقیاس نیست</span>
           </div>
 
-          <svg viewBox="0 0 640 240" width="100%" height="230" role="img" aria-label="شماتیک آسیب خوشه‌ای شامل SSB، DSB و آسیب باز در چند نانومتر">
-            <line x1="120" y1="38" x2="520" y2="38" stroke="var(--sand)" strokeWidth="2" />
-            <line x1="120" y1="28" x2="120" y2="48" stroke="var(--sand)" strokeWidth="2" />
-            <line x1="520" y1="28" x2="520" y2="48" stroke="var(--sand)" strokeWidth="2" />
-            <SvgTextFa x="320" y="24" fill="var(--sand)" fontSize="20" fontWeight="700" textAnchor="middle">
-              چند نانومتر (یک تا دو دور مارپیچ)
-            </SvgTextFa>
+          <div style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <svg
+              viewBox="0 0 640 300"
+              width="100%"
+              height="100%"
+              preserveAspectRatio="xMidYMid meet"
+              role="img"
+              aria-label="شماتیک آسیب خوشه‌ای شامل SSB، DSB و آسیب باز در چند نانومتر"
+            >
+              <line x1="110" y1="48" x2="530" y2="48" stroke="var(--sand)" strokeWidth="2.2" />
+              <line x1="110" y1="36" x2="110" y2="60" stroke="var(--sand)" strokeWidth="2.2" />
+              <line x1="530" y1="36" x2="530" y2="60" stroke="var(--sand)" strokeWidth="2.2" />
+              <SvgTextFa x="320" y="30" fill="var(--sand)" fontSize="21" fontWeight="700" textAnchor="middle">
+                چند نانومتر (یک تا دو دور مارپیچ)
+              </SvgTextFa>
 
-            {/* DNA rails */}
-            <line x1="60" y1="95" x2="210" y2="95" stroke="var(--ink)" strokeWidth="5" />
-            <line x1="240" y1="95" x2="365" y2="95" stroke="var(--ink)" strokeWidth="5" />
-            <line x1="395" y1="95" x2="580" y2="95" stroke="var(--ink)" strokeWidth="5" />
+              {/* DNA rails */}
+              <line x1="55" y1="120" x2="208" y2="120" stroke="var(--ink)" strokeWidth="5.5" />
+              <line x1="242" y1="120" x2="365" y2="120" stroke="var(--ink)" strokeWidth="5.5" />
+              <line x1="395" y1="120" x2="585" y2="120" stroke="var(--ink)" strokeWidth="5.5" />
 
-            <line x1="60" y1="165" x2="375" y2="165" stroke="var(--ink)" strokeWidth="5" />
-            <line x1="405" y1="165" x2="580" y2="165" stroke="var(--ink)" strokeWidth="5" />
+              <line x1="55" y1="204" x2="375" y2="204" stroke="var(--ink)" strokeWidth="5.5" />
+              <line x1="405" y1="204" x2="585" y2="204" stroke="var(--ink)" strokeWidth="5.5" />
 
-            {[100, 150, 200, 260, 310, 425, 475, 525].map((rx) => (
-              <line key={rx} x1={rx} y1="99" x2={rx} y2="161" stroke="var(--rule-strong)" strokeWidth="3" />
-            ))}
+              {[96, 148, 198, 260, 310, 428, 480, 532].map((rx) => (
+                <line key={rx} x1={rx} y1="125" x2={rx} y2="199" stroke="var(--rule-strong)" strokeWidth="3.2" />
+              ))}
 
-            {/* SSB + Base damage + DSB inside one cluster */}
-            <circle cx="225" cy="95" r="10" fill="none" stroke="var(--sage)" strokeWidth="2.5" className="anim-pulse" />
-            <polygon points="310,120 322,130 310,140 298,130" fill="var(--sand)" />
-            <rect x="360" y="80" width="50" height="100" fill="none" stroke="var(--error)" strokeWidth="2.2" />
+              {/* SSB + Base damage + DSB inside one cluster */}
+              <circle cx="225" cy="120" r="12" fill="none" stroke="var(--sage)" strokeWidth="2.8" className="anim-pulse" />
+              <polygon points="310,148 324,162 310,176 296,162" fill="var(--sand)" />
+              <rect x="358" y="102" width="54" height="120" rx="4" fill="none" stroke="var(--error)" strokeWidth="2.4" />
 
-            <SvgTextLtr x="225" y="214" fill="var(--sage)" fontSize="19" fontWeight="700" textAnchor="middle">
-              SSB
-            </SvgTextLtr>
-            <SvgTextFa x="310" y="214" fill="var(--sand)" fontSize="19" fontWeight="700" textAnchor="middle">
-              آسیب باز
-            </SvgTextFa>
-            <SvgTextLtr x="385" y="214" fill="var(--error)" fontSize="19" fontWeight="700" textAnchor="middle">
-              DSB
-            </SvgTextLtr>
-          </svg>
+              <SvgTextLtr x="225" y="264" fill="var(--sage)" fontSize="20" fontWeight="700" textAnchor="middle">
+                SSB
+              </SvgTextLtr>
+              <SvgTextFa x="310" y="264" fill="var(--sand)" fontSize="20" fontWeight="700" textAnchor="middle">
+                آسیب باز
+              </SvgTextFa>
+              <SvgTextLtr x="385" y="264" fill="var(--error)" fontSize="20" fontWeight="700" textAnchor="middle">
+                DSB
+              </SvgTextLtr>
+            </svg>
+          </div>
 
           <div style={{ fontSize: '21px', lineHeight: 1.6, color: 'var(--ink)' }}>
             فشردگی ضایعات باعث می‌شود آنزیم‌های ترمیم هنگام پردازش یک ضایعه، با ضایعه مجاور روبه‌رو شوند یا واسطه ترمیمی،{' '}

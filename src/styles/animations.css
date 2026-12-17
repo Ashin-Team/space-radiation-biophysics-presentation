@@ -55,6 +55,60 @@
   }
 }
 
+@keyframes gentleBreathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.015);
+  }
+}
+
+@keyframes helixShimmer {
+  from {
+    stroke-dashoffset: 48;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes sweepX {
+  0% {
+    transform: translateX(0px);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translateX(180px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(0px);
+    opacity: 0.72;
+  }
+}
+
+@keyframes waveOscillate {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-16px);
+  }
+}
+
+@keyframes rippleExpand {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.38);
+    opacity: 0;
+  }
+}
+
 .anim-enter {
   animation: slideEnterUp var(--dur-med) var(--ease-calm) both;
 }
@@ -121,6 +175,26 @@
   animation: trackFlow 2.6s linear infinite;
 }
 
+.anim-breathe {
+  transform-box: fill-box;
+  transform-origin: center center;
+  animation: gentleBreathe 6s ease-in-out infinite;
+}
+
+.anim-sweep {
+  animation: sweepX 7s var(--ease-calm) infinite;
+}
+
+.anim-wave {
+  animation: waveOscillate 2.2s linear infinite;
+}
+
+.anim-ripple {
+  transform-box: fill-box;
+  transform-origin: center center;
+  animation: rippleExpand 2.8s var(--ease-calm) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .anim-enter,
   .anim-stagger-1,
@@ -131,7 +205,11 @@
   .anim-stagger-6,
   .anim-bar-x,
   .anim-bar-x-rtl,
-  .anim-bar-y {
+  .anim-bar-y,
+  .anim-breathe,
+  .anim-sweep,
+  .anim-wave,
+  .anim-ripple {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
@@ -155,7 +233,12 @@
 [data-reduced-motion='true'] .anim-stagger-5,
 [data-reduced-motion='true'] .anim-stagger-6,
 [data-reduced-motion='true'] .anim-bar-x,
-[data-reduced-motion='true'] .anim-bar-y {
+[data-reduced-motion='true'] .anim-bar-x-rtl,
+[data-reduced-motion='true'] .anim-bar-y,
+[data-reduced-motion='true'] .anim-breathe,
+[data-reduced-motion='true'] .anim-sweep,
+[data-reduced-motion='true'] .anim-wave,
+[data-reduced-motion='true'] .anim-ripple {
   animation: none !important;
   opacity: 1 !important;
   transform: none !important;

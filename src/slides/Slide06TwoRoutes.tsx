@@ -86,6 +86,8 @@ export function Slide06TwoRoutes(_props: SlideProps) {
             />
             <polygon points="916,417 894,417 902,433" fill="var(--sage)" />
             <circle cx="920" cy="412" r="30" fill="var(--sage-soft)" stroke="var(--sage)" strokeWidth="2" strokeDasharray="4 3" className="anim-pulse" />
+            <circle cx="920" cy="412" r="42" fill="none" stroke="var(--sage)" strokeWidth="1.5" className="anim-ripple" />
+            <circle cx="998" cy="366" r="22" fill="none" stroke="var(--sand)" strokeWidth="1.5" className="anim-ripple" />
             <path
               d="M 940 392 Q 995 360, 1040 326"
               fill="none"

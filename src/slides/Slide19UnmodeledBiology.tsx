@@ -26,19 +26,21 @@ export function Slide19UnmodeledBiology(_props: SlideProps) {
           className="anim-stagger-1"
           style={{
             border: '1px solid var(--rule-strong)',
+            borderRadius: 'var(--radius-card)',
             background: 'var(--bg)',
             padding: '20px',
             display: 'flex',
             flexDirection: 'column',
-            justifyContent: 'space-between',
             gap: '12px',
+            minHeight: 0,
           }}
         >
           <div style={{ fontSize: '19px', color: 'var(--ink-2)' }}>
             شماتیک مفهومی فرآیندهای هم‌زمان (خط‌چین: خارج از دامنه صریح مدل کمی کنونی)
           </div>
 
-          <svg viewBox="0 0 740 430" width="100%" height="100%" style={{ maxHeight: '420px' }} role="img" aria-label="شماتیک فرآیندهای آسیب DNA، استرس اکسیداتیو، ISR و ترشح SASP">
+          <div style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <svg viewBox="0 0 740 430" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="شماتیک فرآیندهای آسیب DNA، استرس اکسیداتیو، ISR و ترشح SASP">
             <ellipse cx="425" cy="215" rx="258" ry="175" fill="var(--surface)" stroke="var(--rule-strong)" strokeWidth="2" />
             <SvgTextFa x="425" y="64" fill="var(--ink-2)" fontSize="20" textAnchor="middle">سلول پرتودیده</SvgTextFa>
 
@@ -85,7 +87,8 @@ export function Slide19UnmodeledBiology(_props: SlideProps) {
                 ترشح <SvgLtr>SASP</SvgLtr>
               </SvgTextFa>
             </g>
-          </svg>
+            </svg>
+          </div>
 
           <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--error)', borderInlineStart: '3px solid var(--error)', paddingInlineStart: '12px' }}>
             مسیرهای مکمل بالا در مدل کمی کنونی به‌طور صریح شبیه‌سازی نشده‌اند.

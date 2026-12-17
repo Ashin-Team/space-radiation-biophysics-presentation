@@ -13,30 +13,30 @@ export function Slide14GateP53(_props: SlideProps) {
 
       {/* Horizontal mechanism drawing with large cycle gate arc occupying the left third */}
       <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-        <svg viewBox="0 0 1740 470" width="100%" height="100%" role="img" aria-label="مسیر DDR به p53 و p21، مهار Cyclin E-CDK2 و مهار E2F توسط RB" className="anim-stagger-1">
+        <svg viewBox="0 0 1740 505" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="مسیر DDR به p53 و p21، مهار Cyclin E-CDK2 و مهار E2F توسط RB" className="anim-stagger-1">
           {/* Baseline normal S-phase inset (top-left) */}
-          <g transform="translate(50, 18)">
-            <rect x="0" y="0" width="510" height="96" fill="var(--surface)" stroke="var(--rule-quiet)" strokeWidth="1.5" />
-            <SvgTextFa x="490" y="36" fill="var(--ink-2)" fontSize="19" fontWeight="700" textAnchor="start">
+          <g transform="translate(50, 12)">
+            <rect x="0" y="0" width="510" height="92" rx="4" fill="var(--surface)" stroke="var(--rule-quiet)" strokeWidth="1.5" />
+            <SvgTextFa x="490" y="34" fill="var(--ink-2)" fontSize="19" fontWeight="700" textAnchor="start">
               وضعیت عادی چرخه (بدون مهار):
             </SvgTextFa>
-            <SvgTextFa x="490" y="72" fill="var(--sage)" fontSize="19" textAnchor="start">
+            <SvgTextFa x="490" y="68" fill="var(--sage)" fontSize="19" textAnchor="start">
               فسفریلاسیون <SvgLtr>RB</SvgLtr> ← رهایی <SvgLtr>E2F</SvgLtr> ← ورود به فاز <SvgLtr>S</SvgLtr>
             </SvgTextFa>
           </g>
 
-          {/* Left third: Large G1 -> S cycle arc & gate */}
-          <g transform="translate(275, 290)">
+          {/* Left third: Large G1 -> S cycle arc & gate (top arc at y=-165, bottom arc at y=+165) */}
+          <g transform="translate(275, 292)">
             <path
               d="M 140 -115 A 165 165 0 1 0 140 115"
               fill="none"
               stroke="var(--rule-strong)"
               strokeWidth="4"
             />
-            <SvgTextLtr x="-15" y="-135" fill="var(--ink-2)" fontSize="24" fontWeight="700" textAnchor="middle">
+            <SvgTextLtr x="-15" y="-122" fill="var(--ink-2)" fontSize="24" fontWeight="700" textAnchor="middle">
               G1
             </SvgTextLtr>
-            <SvgTextFa x="-15" y="158" fill="var(--error)" fontSize="23" fontWeight="700" textAnchor="middle">
+            <SvgTextFa x="-15" y="198" fill="var(--error)" fontSize="23" fontWeight="700" textAnchor="middle">
               فاز <SvgLtr>S</SvgLtr> و همانندسازی <SvgLtr>DNA</SvgLtr>
             </SvgTextFa>
             {/* Blocked gate */}

@@ -160,16 +160,10 @@ export function DeckShell({
         return;
       }
 
-      // Deterministic forward/backward mapping independent of CSS mirroring:
-      // PageDown / Space / ArrowDown / ArrowLeft (forward in RTL reading flow) or ArrowRight?
-      // Contract: document one unambiguous behavior — ArrowLeft advances in RTL, ArrowRight goes back;
-      // OR wait: clickers send PageDown/ArrowRight. Let's make Space/PageDown/ArrowDown advance,
-      // PageUp/ArrowUp reverse, and let's follow standard RTL PowerPoint/Keynote: ArrowLeft = next, ArrowRight = prev,
-      // wait: standard presenter remotes send PageDown/PageUp or Right/Left! Wait: let's check what happens if someone
-      // presses ArrowRight vs ArrowLeft — let's document clearly in Overview:
-      // ArrowRight / PageDown / Space / ArrowDown -> Next (since standard Windows/USB clickers send ArrowRight / PageDown!)
-      // ArrowLeft / PageUp / ArrowUp -> Previous.
-      if (e.key === 'PageDown' || e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === ' ') {
+      // RTL-natural keyboard navigation:
+      // ArrowLeft / PageDown / ArrowDown / Space -> Next (reading flow moves right-to-left)
+      // ArrowRight / PageUp / ArrowUp -> Previous
+      if (e.key === 'PageDown' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === ' ') {
         if (e.key === ' ' && tag === 'button') return;
         e.preventDefault();
         if (e.shiftKey) {
@@ -177,7 +171,7 @@ export function DeckShell({
         } else {
           stepForward();
         }
-      } else if (e.key === 'PageUp' || e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+      } else if (e.key === 'PageUp' || e.key === 'ArrowUp' || e.key === 'ArrowRight') {
         e.preventDefault();
         if (e.shiftKey) {
           skipPrevSlide();
@@ -220,10 +214,16 @@ export function DeckShell({
           isMobile
             ? undefined
             : {
-                transform: `scale(${scale})`,
+                transform: `translate(-50%, -50%) scale(${scale})`,
               }
         }
       >
+        <div
+          className="deck-progress-bar"
+          style={{ width: `${(slide.index / SLIDES.length) * 100}%` }}
+          aria-hidden="true"
+        />
+
         {/* Minimal top speaker indicator */}
         {!isQuietCover ? (
           <header className="deck-topbar">
@@ -245,46 +245,70 @@ export function DeckShell({
           <div className="deck-footer-controls">
             <button
               type="button"
+              className="chrome-btn desktop-only-btn"
+              onClick={() => onGoToSlide(1, 0)}
+              disabled={slide.index === 1}
+              aria-label="اسلاید اول"
+              title="اسلاید اول (Home)"
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <polyline points="4,3 9,8 4,13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                <line x1="12" y1="3" x2="12" y2="13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              </svg>
+              <span>اول</span>
+            </button>
+
+            <button
+              type="button"
               className="chrome-btn"
               onClick={stepBackward}
               disabled={slide.index === 1 && cue === 0}
-              aria-label="گام یا اسلاید قبلی"
+              aria-label="اسلاید قبلی"
+              title="اسلاید قبلی (→ یا PageUp)"
             >
-              قبلی
-            </button>
-            <button
-              type="button"
-              className="chrome-btn desktop-only-btn"
-              onClick={skipPrevSlide}
-              disabled={slide.index === 1}
-              aria-label="اسلاید قبلی مستقیم"
-              title="پرش به اسلاید قبلی (Shift+←)"
-            >
-              »
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <polyline points="6,3 11,8 6,13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <span>قبلی</span>
             </button>
 
-            <span className="slide-counter">
+            <button
+              type="button"
+              className="chrome-btn slide-counter-btn"
+              onClick={() => setOverviewOpen(true)}
+              aria-label={`اسلاید ${formatSlideNumber(slide.index)} از ${formatSlideNumber(SLIDES.length)} — باز کردن فهرست`}
+              title="مشاهده فهرست ۳۳ اسلاید (G)"
+            >
               {formatSlideNumber(slide.index)} / {formatSlideNumber(SLIDES.length)}
-            </span>
-
-            <button
-              type="button"
-              className="chrome-btn desktop-only-btn"
-              onClick={skipNextSlide}
-              disabled={slide.index === SLIDES.length}
-              aria-label="اسلاید بعدی مستقیم"
-              title="پرش به اسلاید بعدی (Shift+→)"
-            >
-              «
             </button>
+
             <button
               type="button"
               className="chrome-btn"
               onClick={stepForward}
               disabled={slide.index === SLIDES.length && cue === slide.cueCount}
-              aria-label="گام یا اسلاید بعدی"
+              aria-label="اسلاید بعدی"
+              title="اسلاید بعدی (← یا Space یا PageDown)"
             >
-              بعدی
+              <span>بعدی</span>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <polyline points="10,3 5,8 10,13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              className="chrome-btn desktop-only-btn"
+              onClick={() => onGoToSlide(SLIDES.length, 0)}
+              disabled={slide.index === SLIDES.length}
+              aria-label="اسلاید آخر"
+              title="اسلاید آخر (End)"
+            >
+              <span>آخر</span>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <line x1="4" y1="3" x2="4" y2="13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                <polyline points="12,3 7,8 12,13" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
             </button>
 
             {slide.cueCount > 0 ? (

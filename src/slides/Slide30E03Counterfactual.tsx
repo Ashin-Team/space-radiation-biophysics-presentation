@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Bdi } from '../components/Bdi';
 import { EpistemicTag } from '../components/EpistemicTag';
-import { SvgTextFa, SvgTextLtr } from '../components/SvgText';
+import { SvgLtr, SvgTextFa, SvgTextLtr } from '../components/SvgText';
 import { RESEARCH_DATA } from '../data/generated/researchData';
 import { getOizumiDiagnostics, getSameN0SweepF, getTimeCourse } from '../data/researchSelectors';
 import type { SlideProps } from './types';
@@ -75,7 +75,7 @@ export function Slide30E03Counterfactual({ resetToken }: SlideProps) {
                 </span>
                 <span style={{ fontSize: '14px', color: 'var(--ink-2)' }}>خط‌چین: مؤلفه آهسته</span>
               </div>
-              <svg viewBox="0 0 430 245" width="100%" style={{ flex: 1, minHeight: 0 }}>
+              <svg viewBox="0 0 430 272" width="100%" style={{ flex: 1, minHeight: 0 }}>
                 <line x1="56" y1="198" x2="405" y2="198" stroke="var(--rule-strong)" />
                 <line x1="56" y1="20" x2="56" y2="198" stroke="var(--rule-strong)" />
                 {[0, 50, 100].map((v) => {
@@ -83,14 +83,14 @@ export function Slide30E03Counterfactual({ resetToken }: SlideProps) {
                   return (
                     <g key={v}>
                       <line x1="51" y1={py} x2="405" y2={py} stroke="var(--chart-grid)" />
-                      <SvgTextLtr x="46" y={py + 4} fill="var(--ink-2)" fontSize="13" textAnchor="end">{v}</SvgTextLtr>
+                      <SvgTextLtr x="46" y={py + 5} fill="var(--ink-2)" fontSize="16" textAnchor="end">{v}</SvgTextLtr>
                     </g>
                   );
                 })}
                 {[0, 24, 48].map((t) => {
                   const px = 56 + (t / 48) * 340;
                   return (
-                    <SvgTextLtr key={t} x={px} y="216" fill="var(--ink-2)" fontSize="13" textAnchor="middle">{t}h</SvgTextLtr>
+                    <SvgTextLtr key={t} x={px} y="222" fill="var(--ink-2)" fontSize="16" textAnchor="middle">{t}h</SvgTextLtr>
                   );
                 })}
                 <path
@@ -103,22 +103,24 @@ export function Slide30E03Counterfactual({ resetToken }: SlideProps) {
                 />
                 <g transform="translate(245, 36)">
                   <line x1="0" y1="0" x2="22" y2="0" stroke="var(--ink)" strokeWidth="2.8" />
-                  <SvgTextFa x="28" y="4" fill="var(--ink)" fontSize="13" textAnchor="end">N(t) کل</SvgTextFa>
-                  <line x1="0" y1="20" x2="22" y2="20" stroke="var(--sand)" strokeWidth="2.4" strokeDasharray="4 4" />
-                  <SvgTextFa x="28" y="24" fill="var(--sand)" fontSize="13" textAnchor="end">
-                    N<tspan dy="3" fontSize="10">s</tspan><tspan dy="-3"> آهسته</tspan>
+                  <SvgTextFa x="28" y="4" fill="var(--ink)" fontSize="15" textAnchor="end">N(t) کل</SvgTextFa>
+                  <line x1="0" y1="22" x2="22" y2="22" stroke="var(--sand)" strokeWidth="2.4" strokeDasharray="4 4" />
+                  <SvgTextFa x="28" y="26" fill="var(--sand)" fontSize="15" textAnchor="end">
+                    N<tspan dy="3" fontSize="11">s</tspan><tspan dy="-3"> آهسته</tspan>
                   </SvgTextFa>
                 </g>
-                <SvgTextFa x="230" y="238" fill="var(--ink-2)" fontSize="14" textAnchor="middle">زمان (۰ تا ۴۸ ساعت؛ DSB/cell)</SvgTextFa>
+                <SvgTextFa x="230" y="256" fill="var(--ink-2)" fontSize="16" textAnchor="middle">
+                  زمان (<SvgLtr>0–48 h</SvgLtr>؛ <SvgLtr>DSB/cell</SvgLtr>)
+                </SvgTextFa>
               </svg>
             </div>
 
             {/* Panel 2: 0-336h B(t) */}
-            <div style={{ border: '1px solid var(--rule-strong)', background: 'var(--bg)', padding: '16px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-              <div style={{ fontSize: '18px', fontWeight: 700, color: 'var(--sage)', marginBottom: '6px' }}>
+            <div style={{ border: '1px solid var(--rule-strong)', background: 'var(--bg)', padding: '16px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <div style={{ fontSize: '18px', fontWeight: 700, color: 'var(--sage)' }}>
                 بار تجمعی <Bdi>B(t)</Bdi> (<Bdi>0–336 h</Bdi>)
               </div>
-              <svg viewBox="0 0 430 245" width="100%" style={{ flex: 1, minHeight: 0 }}>
+              <svg viewBox="0 0 430 272" width="100%" style={{ flex: 1, minHeight: 0 }}>
                 <line x1="56" y1="198" x2="405" y2="198" stroke="var(--rule-strong)" />
                 <line x1="56" y1="20" x2="56" y2="198" stroke="var(--rule-strong)" />
                 {[0, 500, 1000].map((v) => {
@@ -126,30 +128,32 @@ export function Slide30E03Counterfactual({ resetToken }: SlideProps) {
                   return (
                     <g key={v}>
                       <line x1="51" y1={py} x2="405" y2={py} stroke="var(--chart-grid)" />
-                      <SvgTextLtr x="46" y={py + 4} fill="var(--ink-2)" fontSize="13" textAnchor="end">{v}</SvgTextLtr>
+                      <SvgTextLtr x="46" y={py + 5} fill="var(--ink-2)" fontSize="16" textAnchor="end">{v}</SvgTextLtr>
                     </g>
                   );
                 })}
                 {[0, 168, 336].map((t) => {
                   const px = 56 + (t / 336) * 340;
                   return (
-                    <SvgTextLtr key={t} x={px} y="216" fill="var(--ink-2)" fontSize="13" textAnchor="middle">{t}h</SvgTextLtr>
+                    <SvgTextLtr key={t} x={px} y="222" fill="var(--ink-2)" fontSize="16" textAnchor="middle">{t}h</SvgTextLtr>
                   );
                 })}
                 <path
                   d={fe336.map((r, i) => `${i === 0 ? 'M' : 'L'} ${(56 + (r.time_h / 336) * 340).toFixed(1)} ${(198 - (r.burden_dsb_h_per_cell / 1100) * 168).toFixed(1)}`).join(' ')}
                   fill="none" stroke="var(--sage)" strokeWidth="2.8" pathLength={100} className="anim-draw"
                 />
-                <SvgTextFa x="230" y="238" fill="var(--ink-2)" fontSize="14" textAnchor="middle">زمان (۰ تا ۳۳۶ ساعت؛ DSB·h/cell)</SvgTextFa>
+                <SvgTextFa x="230" y="256" fill="var(--ink-2)" fontSize="16" textAnchor="middle">
+                  زمان (<SvgLtr>0–336 h</SvgLtr>؛ <SvgLtr>DSB·h/cell</SvgLtr>)
+                </SvgTextFa>
               </svg>
             </div>
 
             {/* Panel 3: 0-336h S(t) */}
-            <div style={{ border: '1px solid var(--rule-strong)', background: 'var(--bg)', padding: '16px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-              <div style={{ fontSize: '18px', fontWeight: 700, color: 'var(--error)', marginBottom: '6px' }}>
+            <div style={{ border: '1px solid var(--rule-strong)', background: 'var(--bg)', padding: '16px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <div style={{ fontSize: '18px', fontWeight: 700, color: 'var(--error)' }}>
                 پاسخ فرضی <Bdi>S<sub>C</sub>(t)</Bdi> (<Bdi>0–336 h</Bdi>)
               </div>
-              <svg viewBox="0 0 430 245" width="100%" style={{ flex: 1, minHeight: 0 }}>
+              <svg viewBox="0 0 430 272" width="100%" style={{ flex: 1, minHeight: 0 }}>
                 <line x1="56" y1="198" x2="405" y2="198" stroke="var(--rule-strong)" />
                 <line x1="56" y1="20" x2="56" y2="198" stroke="var(--rule-strong)" />
                 {[0, 15, 30].map((v) => {
@@ -157,21 +161,23 @@ export function Slide30E03Counterfactual({ resetToken }: SlideProps) {
                   return (
                     <g key={v}>
                       <line x1="51" y1={py} x2="405" y2={py} stroke="var(--chart-grid)" />
-                      <SvgTextLtr x="46" y={py + 4} fill="var(--ink-2)" fontSize="13" textAnchor="end">{v}%</SvgTextLtr>
+                      <SvgTextLtr x="46" y={py + 5} fill="var(--ink-2)" fontSize="16" textAnchor="end">{v}%</SvgTextLtr>
                     </g>
                   );
                 })}
                 {[0, 168, 336].map((t) => {
                   const px = 56 + (t / 336) * 340;
                   return (
-                    <SvgTextLtr key={t} x={px} y="216" fill="var(--ink-2)" fontSize="13" textAnchor="middle">{t}h</SvgTextLtr>
+                    <SvgTextLtr key={t} x={px} y="222" fill="var(--ink-2)" fontSize="16" textAnchor="middle">{t}h</SvgTextLtr>
                   );
                 })}
                 <path
                   d={fe336.map((r, i) => `${i === 0 ? 'M' : 'L'} ${(56 + (r.time_h / 336) * 340).toFixed(1)} ${(198 - (r.s_c_percent / 35) * 168).toFixed(1)}`).join(' ')}
                   fill="none" stroke="var(--error)" strokeWidth="2.8" pathLength={100} className="anim-draw"
                 />
-                <SvgTextFa x="230" y="238" fill="var(--ink-2)" fontSize="14" textAnchor="middle">زمان (منحنی اولیه سنجش تجربی نیست)</SvgTextFa>
+                <SvgTextFa x="230" y="256" fill="var(--ink-2)" fontSize="16" textAnchor="middle">
+                  زمان (<SvgLtr>0–336 h</SvgLtr>؛ منحنی اولیه تجربی نیست)
+                </SvgTextFa>
               </svg>
             </div>
           </div>
@@ -193,7 +199,7 @@ export function Slide30E03Counterfactual({ resetToken }: SlideProps) {
               <span style={{ fontSize: '17px', color: 'var(--ink-2)' }}>نرخ‌های یونی ثابت</span>
             </div>
 
-            <svg viewBox="0 0 740 315" width="100%" style={{ flex: 1, minHeight: 0 }} role="img" aria-label="مقایسه مدل B ثابت روی ۲۶٫۸۰ درصد و مدل C متغیر با f">
+            <svg viewBox="0 0 740 340" width="100%" style={{ flex: 1, minHeight: 0 }} role="img" aria-label="مقایسه مدل B ثابت روی ۲۶٫۸۰ درصد و مدل C متغیر با f">
               <line x1="80" y1="265" x2="690" y2="265" stroke="var(--rule-strong)" />
               <line x1="80" y1="30" x2="80" y2="265" stroke="var(--rule-strong)" />
               {[0, 15, 30, 45].map((y) => {
@@ -201,19 +207,19 @@ export function Slide30E03Counterfactual({ resetToken }: SlideProps) {
                 return (
                   <g key={y}>
                     <line x1="74" y1={py} x2="690" y2={py} stroke="var(--chart-grid)" />
-                    <SvgTextLtr x="66" y={py + 5} fill="var(--ink-2)" fontSize="15" textAnchor="end">{y}%</SvgTextLtr>
+                    <SvgTextLtr x="66" y={py + 5} fill="var(--ink-2)" fontSize="16" textAnchor="end">{y}%</SvgTextLtr>
                   </g>
                 );
               })}
               {synthRows.map((r) => {
                 const px = 80 + r.f_t0 * 590;
                 return (
-                  <SvgTextLtr key={r.f_t0} x={px} y="290" fill="var(--ink-2)" fontSize="15" textAnchor="middle">
+                  <SvgTextLtr key={r.f_t0} x={px} y="292" fill="var(--ink-2)" fontSize="16" textAnchor="middle">
                     {r.f_t0.toFixed(2)}
                   </SvgTextLtr>
                 );
               })}
-              <SvgTextFa x="690" y="308" fill="var(--ink-2)" fontSize="14" textAnchor="start">سهم ترمیم سریع f</SvgTextFa>
+              <SvgTextFa x="385" y="326" fill="var(--ink-2)" fontSize="17" textAnchor="middle">سهم ترمیم سریع <SvgLtr>f</SvgLtr></SvgTextFa>
 
               <line
                 x1="80"
@@ -308,7 +314,7 @@ export function Slide30E03Counterfactual({ resetToken }: SlideProps) {
               </div>
             </div>
 
-            <svg viewBox="0 0 740 310" width="100%" style={{ flex: 1, minHeight: 0 }} role="img" aria-label="برازش تشخیصی Oizumi برای پروتون، هلیوم و کربن">
+            <svg viewBox="0 0 740 340" width="100%" style={{ flex: 1, minHeight: 0 }} role="img" aria-label="برازش تشخیصی Oizumi برای پروتون، هلیوم و کربن">
               <line x1="80" y1="265" x2="690" y2="265" stroke="var(--rule-strong)" />
               <line x1="80" y1="30" x2="80" y2="265" stroke="var(--rule-strong)" />
               {[0, 0.5, 1.0].map((v) => {
@@ -316,15 +322,15 @@ export function Slide30E03Counterfactual({ resetToken }: SlideProps) {
                 return (
                   <g key={v}>
                     <line x1="74" y1={py} x2="690" y2={py} stroke="var(--chart-grid)" />
-                    <SvgTextLtr x="66" y={py + 5} fill="var(--ink-2)" fontSize="15" textAnchor="end">{v.toFixed(1)}</SvgTextLtr>
+                    <SvgTextLtr x="66" y={py + 5} fill="var(--ink-2)" fontSize="16" textAnchor="end">{v.toFixed(1)}</SvgTextLtr>
                   </g>
                 );
               })}
               {[1, 2, 4, 8, 12].map((t) => {
                 const px = 80 + ((t - 1) / 11) * 590;
-                return <SvgTextLtr key={t} x={px} y="290" fill="var(--ink-2)" fontSize="15" textAnchor="middle">{t} h</SvgTextLtr>;
+                return <SvgTextLtr key={t} x={px} y="292" fill="var(--ink-2)" fontSize="16" textAnchor="middle">{t} h</SvgTextLtr>;
               })}
-              <SvgTextFa x="690" y="305" fill="var(--ink-2)" fontSize="14" textAnchor="start">زمان پس از پرتودهی</SvgTextFa>
+              <SvgTextFa x="385" y="326" fill="var(--ink-2)" fontSize="17" textAnchor="middle">زمان پس از پرتودهی (<SvgLtr>h</SvgLtr>)</SvgTextFa>
 
               {[
                 { rows: hDiag, color: 'var(--ion-h)', name: 'H' },

@@ -4,11 +4,13 @@ import { useMemo } from 'react';
 interface MathBlockProps {
   tex: string;
   display?: boolean;
+  size?: 'inline' | 'md' | 'lg';
   className?: string;
   ariaLabel?: string;
 }
 
-export function MathBlock({ tex, display = false, className = '', ariaLabel }: MathBlockProps) {
+export function MathBlock({ tex, display = false, size, className = '', ariaLabel }: MathBlockProps) {
+  const resolvedSize = size ?? (display ? 'lg' : 'inline');
   const html = useMemo(() => {
     try {
       return katex.renderToString(tex, {
@@ -33,7 +35,7 @@ export function MathBlock({ tex, display = false, className = '', ariaLabel }: M
   return (
     <span
       dir="ltr"
-      className={`katex-wrap ${display ? 'block' : 'inline-block'} ${className}`}
+      className={`katex-wrap katex-wrap--${resolvedSize} ${display ? 'katex-wrap--display' : 'inline-block'} ${className}`}
       aria-label={ariaLabel ?? tex}
       dangerouslySetInnerHTML={{ __html: html }}
     />

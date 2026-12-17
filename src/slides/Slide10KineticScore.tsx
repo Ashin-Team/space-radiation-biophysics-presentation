@@ -61,11 +61,17 @@ export function Slide10KineticScore({ resetToken }: SlideProps) {
         }}
       >
         <div>
-          <strong style={{ color: 'var(--sand)' }}><Bdi>NHEJ</Bdi></strong>: اتصال دو انتها بدون الگوی همولوگ؛ در بخش‌های مختلف چرخه فعال و{' '}
+          <strong style={{ color: 'var(--sand)' }}>
+            مسیر <Bdi>NHEJ</Bdi>{':\u200F'}
+          </strong>{' '}
+          اتصال دو انتها بدون الگوی همولوگ؛ در بخش‌های مختلف چرخه فعال و{' '}
           <span style={{ color: 'var(--ink)' }}>همیشه خطادار نیست</span>.
         </div>
         <div>
-          <strong style={{ color: 'var(--sage)' }}><Bdi>HR</Bdi></strong>: با الگوی کروماتید خواهری عمدتاً در <Bdi>S/G2</Bdi>؛ دقت بالاتر اما{' '}
+          <strong style={{ color: 'var(--sage)' }}>
+            مسیر <Bdi>HR</Bdi>{':\u200F'}
+          </strong>{' '}
+          با الگوی کروماتید خواهری عمدتاً در <Bdi>S/G2</Bdi>؛ دقت بالاتر اما{' '}
           <span style={{ color: 'var(--ink)' }}>کاملاً عاری از خطا نیست</span>.
         </div>
         <div>

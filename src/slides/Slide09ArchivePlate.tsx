@@ -12,7 +12,7 @@ const ROI_PRESETS: Record<RoiKey, { label: string; roi: RoiBox | null; note: str
     note: 'ستون Merge و نمودارهای ون، هم‌پوشانی فضایی سه پاسخ پروتئینی را در ردیف‌های کنترل و زمان‌های ۱۰ دقیقه، ۳۰ دقیقه و ۲۴ ساعت مقایسه می‌کنند.',
   },
   fe30: {
-    label: 'Fe — ۳۰ دقیقه',
+    label: 'آهن (Fe) · ۳۰ دقیقه',
     roi: {
       leftPct: 60,
       topPct: 71,
@@ -24,7 +24,7 @@ const ROI_PRESETS: Record<RoiKey, { label: string; roi: RoiBox | null; note: str
     note: 'در Fe (1 Gy) در ۳۰ دقیقه، هم‌مکانی سه‌گانه در کانون‌های سنجیده‌شده برجسته‌تر از سیلیکون دیده می‌شود.',
   },
   si30: {
-    label: 'Si — ۳۰ دقیقه',
+    label: 'سیلیسیم (Si) · ۳۰ دقیقه',
     roi: {
       leftPct: 60,
       topPct: 29,
@@ -36,7 +36,7 @@ const ROI_PRESETS: Record<RoiKey, { label: string; roi: RoiBox | null; note: str
     note: 'در Si (1 Gy) در ۳۰ دقیقه، سهم کانون‌های سه‌نشانگری مشترک نسبت به آهن کمتر است.',
   },
   fe24: {
-    label: 'Fe — ۲۴ ساعت',
+    label: 'آهن (Fe) · ۲۴ ساعت',
     roi: {
       leftPct: 60,
       topPct: 86,

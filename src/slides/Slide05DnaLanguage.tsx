@@ -174,8 +174,9 @@ export function Slide05DnaLanguage({ cue, reducedMotion, theme }: SlideProps) {
         </div>
 
         {/* Reusable flat 2D ladder grammar */}
-        <div className="anim-stagger-2" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          <svg viewBox="0 0 980 400" width="100%" height="100%" role="img" aria-label="نردبان دوبعدی DNA با مثال‌های SSB، DSB، آسیب باز و علامت خوشه">
+        <div className="anim-stagger-2" style={{ height: '100%', minHeight: 0, display: 'flex', flexDirection: 'column', gap: '18px' }}>
+          <div style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <svg viewBox="0 0 980 400" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="نردبان دوبعدی DNA با مثال‌های SSB، DSB، آسیب باز و علامت خوشه">
             {/* Highlight one base pair */}
             <rect
               x="76"
@@ -229,7 +230,8 @@ export function Slide05DnaLanguage({ cue, reducedMotion, theme }: SlideProps) {
             <SvgTextFa x="820" y="316" fill="var(--sand)" fontSize="21" fontWeight="600" textAnchor="middle">
               مجاورت چند ضایعه (آسیب خوشه‌ای)
             </SvgTextFa>
-          </svg>
+            </svg>
+          </div>
 
           <div
             className="anim-stagger-3"

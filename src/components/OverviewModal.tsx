@@ -140,9 +140,9 @@ export function OverviewModal({
               فهرست ۳۳ صحنه — نمای یکپارچه گروه
             </div>
             <div style={{ fontSize: '15px', color: 'var(--ink-2)', marginTop: '4px' }}>
-              کلیدها: <Bdi>← / →</Bdi> یا <Bdi>Space / PageDown</Bdi> (گام و اسلاید)،{' '}
-              <Bdi>Shift+←/→</Bdi> (پرش اسلاید)، <Bdi>S</Bdi> (منابع)، <Bdi>G</Bdi> (فهرست)،{' '}
-              <Bdi>R</Bdi> (بازنشانی)، <Bdi>F</Bdi> (تمام‌صفحه)
+              بعدی: <Bdi>← / Space / PageDown</Bdi> | قبلی: <Bdi>→ / PageUp</Bdi> | ابتدا/انتها:{' '}
+              <Bdi>Home / End</Bdi> | منابع: <Bdi>S</Bdi> | فهرست: <Bdi>G</Bdi> | بازنشانی: <Bdi>R</Bdi> | تمام‌صفحه:{' '}
+              <Bdi>F</Bdi>
             </div>
           </div>
 
@@ -167,7 +167,8 @@ export function OverviewModal({
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
                 <h3 style={{ margin: 0, fontSize: '20px', color: 'var(--sand)' }}>{meta.label}</h3>
                 <span style={{ fontSize: '15px', color: 'var(--ink-2)' }}>
-                  ارائه‌دهنده: {meta.speaker} | اسلایدهای {meta.range}
+                  ارائه‌دهنده: {meta.speaker} |{' '}
+                  {groupSlides.length === 1 ? `اسلاید ${meta.range}` : `اسلایدهای ${meta.range}`}
                 </span>
               </div>
               <div className="overview-grid">
@@ -193,10 +194,26 @@ export function OverviewModal({
                       aria-current={isCurrent ? 'page' : undefined}
                     >
                       <SlideCardPreview slide={s} />
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span style={{ fontSize: '14px', color: 'var(--sand)', fontWeight: 700 }}>
-                          {formatSlideNumber(s.index)}
-                        </span>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' }}>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                          <span style={{ fontSize: '14px', color: 'var(--sand)', fontWeight: 700 }}>
+                            {formatSlideNumber(s.index)}
+                          </span>
+                          {isCurrent ? (
+                            <span
+                              style={{
+                                fontSize: '12px',
+                                fontWeight: 700,
+                                color: 'var(--bg)',
+                                background: 'var(--sand)',
+                                padding: '1px 7px',
+                                borderRadius: '3px',
+                              }}
+                            >
+                              اسلاید فعلی
+                            </span>
+                          ) : null}
+                        </div>
                         <button
                           type="button"
                           className="chrome-btn"

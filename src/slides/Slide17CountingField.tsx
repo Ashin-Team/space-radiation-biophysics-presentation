@@ -80,12 +80,13 @@ export function Slide17CountingField({ resetToken }: SlideProps) {
           className="anim-stagger-1"
           style={{
             border: '1px solid var(--rule-strong)',
+            borderRadius: 'var(--radius-card)',
             background: 'var(--bg)',
             padding: '16px',
             display: 'flex',
             flexDirection: 'column',
-            justifyContent: 'space-between',
             gap: '10px',
+            minHeight: 0,
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '19px', color: 'var(--sand)', fontWeight: 700 }}>
@@ -95,13 +96,15 @@ export function Slide17CountingField({ resetToken }: SlideProps) {
             </span>
           </div>
 
-          <svg
-            viewBox="0 0 880 500"
-            width="100%"
-            height="100%"
-            role="img"
-            aria-label="۴۰ فیبروبلاست شماتیک با ۴۰ هسته و ۱۲ سلول مثبت SA-beta-Gal معادل ۳۰ درصد"
-          >
+          <div style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <svg
+              viewBox="0 0 880 500"
+              width="100%"
+              height="100%"
+              preserveAspectRatio="xMidYMid meet"
+              role="img"
+              aria-label="۴۰ فیبروبلاست شماتیک با ۴۰ هسته و ۱۲ سلول مثبت SA-beta-Gal معادل ۳۰ درصد"
+            >
             <rect x="12" y="12" width="856" height="476" fill="var(--surface)" stroke="var(--rule-quiet)" strokeWidth="1.5" />
             {CELLS.map((cell) => {
               const isPos = showStain && cell.positive;
@@ -132,7 +135,8 @@ export function Slide17CountingField({ resetToken }: SlideProps) {
                 </g>
               );
             })}
-          </svg>
+            </svg>
+          </div>
         </div>
 
         {/* Right column */}
